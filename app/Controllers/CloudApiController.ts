@@ -1,7 +1,10 @@
 import type { Ctx } from "@shaferllc/keel/core";
-import { runForTeam, teamsFor } from "@shaferllc/keel/teams";
+import { config } from "@shaferllc/keel/core";
+import { runForTeam, teamsFor, roleOf, roleAtLeast } from "@shaferllc/keel/teams";
+import { BillingError } from "@shaferllc/keel/billing";
 
 import { User } from "../Models/User.js";
+import { Team } from "../Models/Team.js";
 import { Site } from "../Models/Site.js";
 import { SiteDeploy } from "../Models/SiteDeploy.js";
 import { TokenService } from "../Services/TokenService.js";
@@ -34,6 +37,14 @@ async function authenticateApi(c: Ctx): Promise<{ user: User; teamId: number } |
   return { user, teamId };
 }
 
+async function findActiveSite(id: number): Promise<Site | null> {
+  return Site.newQuery().where("id", id).whereNull("deleted_at").first();
+}
+
+async function findDeletedSite(id: number): Promise<Site | null> {
+  return Site.newQuery().where("id", id).whereNotNull("deleted_at").first();
+}
+
 export class CloudApiController {
   async me(c: Ctx) {
     const session = await authenticateApi(c);
@@ -51,6 +62,95 @@ export class CloudApiController {
         site_limit: summary?.siteLimit ?? 1,
         custom_domains: summary?.customDomains ?? false,
       });
+    });
+  }
+
+  async billing(c: Ctx) {
+    const session = await authenticateApi(c);
+    if (!session) return c.json({ error: "unauthorized" }, 401);
+
+    return runForTeam(session.teamId, async () => {
+      const team = await plans().forTeam(session.teamId);
+      if (!team) return c.json({ error: "not_found" }, 404);
+      const summary = await plans().summarize(team);
+      const siteCount = await sites().activeCount();
+      const role = await roleOf(session.user.id, team.id);
+      const sub = await team.subscription();
+      return c.json({
+        team_id: team.id,
+        team_name: team.name,
+        plan: summary.plan,
+        site_count: siteCount,
+        site_limit: summary.siteLimit,
+        custom_domains: summary.customDomains,
+        price_configured: summary.priceConfigured,
+        subscribed: await team.subscribed(),
+        on_grace_period: sub?.onGracePeriod() ?? false,
+        is_owner: role ? roleAtLeast(role, "owner") : false,
+        billing_url: `${String(config("app.url", "http://localhost:3000")).replace(/\/$/, "")}/billing`,
+      });
+    });
+  }
+
+  async billingCheckout(c: Ctx) {
+    const session = await authenticateApi(c);
+    if (!session) return c.json({ error: "unauthorized" }, 401);
+
+    return runForTeam(session.teamId, async () => {
+      const team = await Team.find(session.teamId);
+      if (!team) return c.json({ error: "not_found" }, 404);
+
+      const role = await roleOf(session.user.id, team.id);
+      if (!role || !roleAtLeast(role, "owner")) {
+        return c.json({ error: "Only the team owner can manage billing." }, 403);
+      }
+
+      const price = plans().proPrice();
+      if (!price) {
+        return c.json({ error: "STRIPE_PRICE_PRO is not configured." }, 422);
+      }
+
+      try {
+        await team.resolveBillingEmail();
+        const base = String(config("app.url", "http://localhost:3000")).replace(/\/$/, "");
+        const checkout = await team.newSubscription("default", price).checkout({
+          successUrl: `${base}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancelUrl: `${base}/billing`,
+          metadata: { team_id: String(team.id) },
+          allowPromotionCodes: true,
+        });
+        if (!checkout.url) throw new BillingError("Checkout session missing URL.", "stripe");
+        return c.json({ url: checkout.url });
+      } catch (err) {
+        return c.json({ error: err instanceof Error ? err.message : "failed" }, 500);
+      }
+    });
+  }
+
+  async billingPortal(c: Ctx) {
+    const session = await authenticateApi(c);
+    if (!session) return c.json({ error: "unauthorized" }, 401);
+
+    return runForTeam(session.teamId, async () => {
+      const team = await Team.find(session.teamId);
+      if (!team) return c.json({ error: "not_found" }, 404);
+
+      const role = await roleOf(session.user.id, team.id);
+      if (!role || !roleAtLeast(role, "owner")) {
+        return c.json({ error: "Only the team owner can manage billing." }, 403);
+      }
+
+      if (!team.hasBillingId()) {
+        return c.json({ error: "No billing customer yet — upgrade via checkout first." }, 422);
+      }
+
+      try {
+        const base = String(config("app.url", "http://localhost:3000")).replace(/\/$/, "");
+        const portal = await team.billingPortal(`${base}/billing`);
+        return c.json({ url: portal.url });
+      } catch (err) {
+        return c.json({ error: err instanceof Error ? err.message : "failed" }, 500);
+      }
     });
   }
 
@@ -104,7 +204,7 @@ export class CloudApiController {
     if (!session) return c.json({ error: "unauthorized" }, 401);
 
     return runForTeam(session.teamId, async () => {
-      const site = await Site.newQuery().where("id", Number(c.req.param("id"))).whereNull("deleted_at").first();
+      const site = await findActiveSite(Number(c.req.param("id")));
       if (!site) return c.json({ error: "not_found" }, 404);
       const deploy = await sites().deploy(site, "preview");
       return c.json({ deploy, hostname: site.preview_hostname });
@@ -117,7 +217,7 @@ export class CloudApiController {
 
     const body = await c.req.json<{ confirm?: boolean }>().catch(() => ({ confirm: false }));
     return runForTeam(session.teamId, async () => {
-      const site = await Site.newQuery().where("id", Number(c.req.param("id"))).whereNull("deleted_at").first();
+      const site = await findActiveSite(Number(c.req.param("id")));
       if (!site) return c.json({ error: "not_found" }, 404);
       try {
         const deploy = await sites().deploy(site, "production", { confirm: Boolean(body.confirm) });
@@ -133,10 +233,22 @@ export class CloudApiController {
     if (!session) return c.json({ error: "unauthorized" }, 401);
 
     return runForTeam(session.teamId, async () => {
-      const site = await Site.newQuery().where("id", Number(c.req.param("id"))).whereNull("deleted_at").first();
+      const site = await findActiveSite(Number(c.req.param("id")));
       if (!site) return c.json({ error: "not_found" }, 404);
       const list = await SiteDeploy.newQuery().where("site_id", site.id).orderBy("id", "desc").limit(20).get();
       return c.json({ deploys: list });
+    });
+  }
+
+  async listSecrets(c: Ctx) {
+    const session = await authenticateApi(c);
+    if (!session) return c.json({ error: "unauthorized" }, 401);
+
+    return runForTeam(session.teamId, async () => {
+      const site = await findActiveSite(Number(c.req.param("id")));
+      if (!site) return c.json({ error: "not_found" }, 404);
+      const keys = await secrets().listKeys(site.id);
+      return c.json({ keys });
     });
   }
 
@@ -146,9 +258,27 @@ export class CloudApiController {
 
     const body = await c.req.json<{ key?: string; value?: string }>();
     return runForTeam(session.teamId, async () => {
-      const site = await Site.newQuery().where("id", Number(c.req.param("id"))).whereNull("deleted_at").first();
+      const site = await findActiveSite(Number(c.req.param("id")));
       if (!site) return c.json({ error: "not_found" }, 404);
-      await secrets().upsert(site.id, body.key ?? "", body.value ?? "");
+      try {
+        await secrets().upsert(site.id, body.key ?? "", body.value ?? "");
+        return c.json({ ok: true });
+      } catch (err) {
+        return c.json({ error: err instanceof Error ? err.message : "failed" }, 422);
+      }
+    });
+  }
+
+  async deleteSecret(c: Ctx) {
+    const session = await authenticateApi(c);
+    if (!session) return c.json({ error: "unauthorized" }, 401);
+
+    const body = await c.req.json<{ key?: string }>().catch(() => ({ key: "" as string }));
+    const key = String(c.req.query("key") ?? body.key ?? "");
+    return runForTeam(session.teamId, async () => {
+      const site = await findActiveSite(Number(c.req.param("id")));
+      if (!site) return c.json({ error: "not_found" }, 404);
+      await secrets().remove(site.id, key);
       return c.json({ ok: true });
     });
   }
@@ -158,7 +288,7 @@ export class CloudApiController {
     if (!session) return c.json({ error: "unauthorized" }, 401);
 
     return runForTeam(session.teamId, async () => {
-      const site = await Site.newQuery().where("id", Number(c.req.param("id"))).whereNull("deleted_at").first();
+      const site = await findActiveSite(Number(c.req.param("id")));
       if (!site) return c.json({ error: "not_found" }, 404);
       return c.json({
         site: {
@@ -183,6 +313,40 @@ export class CloudApiController {
     });
   }
 
+  async deleteSite(c: Ctx) {
+    const session = await authenticateApi(c);
+    if (!session) return c.json({ error: "unauthorized" }, 401);
+
+    const body = await c.req.json<{ confirm?: boolean }>().catch(() => ({ confirm: false }));
+    if (!body.confirm) {
+      return c.json({ error: "Delete requires confirm=true." }, 422);
+    }
+
+    return runForTeam(session.teamId, async () => {
+      const site = await findActiveSite(Number(c.req.param("id")));
+      if (!site) return c.json({ error: "not_found" }, 404);
+      await sites().softDelete(site);
+      return c.json({ ok: true, status: "deleted" });
+    });
+  }
+
+  async restoreSite(c: Ctx) {
+    const session = await authenticateApi(c);
+    if (!session) return c.json({ error: "unauthorized" }, 401);
+
+    return runForTeam(session.teamId, async () => {
+      const site = await findDeletedSite(Number(c.req.param("id")));
+      if (!site) return c.json({ error: "not_found" }, 404);
+      try {
+        const restored = await sites().restore(site);
+        return c.json({ site: { id: restored.id, status: restored.status, slug: restored.slug } });
+      } catch (err) {
+        const status = err instanceof SiteLimitError ? 422 : 400;
+        return c.json({ error: err instanceof Error ? err.message : "failed" }, status);
+      }
+    });
+  }
+
   async setCustomDomain(c: Ctx) {
     const session = await authenticateApi(c);
     if (!session) return c.json({ error: "unauthorized" }, 401);
@@ -192,7 +356,7 @@ export class CloudApiController {
       attach?: boolean;
     };
     return runForTeam(session.teamId, async () => {
-      const site = await Site.newQuery().where("id", Number(c.req.param("id"))).whereNull("deleted_at").first();
+      const site = await findActiveSite(Number(c.req.param("id")));
       if (!site) return c.json({ error: "not_found" }, 404);
       try {
         await domains().setHostname(site, String(body.hostname ?? ""));
@@ -215,12 +379,32 @@ export class CloudApiController {
     });
   }
 
+  async clearCustomDomain(c: Ctx) {
+    const session = await authenticateApi(c);
+    if (!session) return c.json({ error: "unauthorized" }, 401);
+
+    return runForTeam(session.teamId, async () => {
+      const site = await findActiveSite(Number(c.req.param("id")));
+      if (!site) return c.json({ error: "not_found" }, 404);
+      try {
+        const fresh = await domains().clear(site);
+        return c.json({
+          custom_hostname: fresh.custom_hostname,
+          custom_hostname_status: fresh.custom_hostname_status,
+        });
+      } catch (err) {
+        const status = err instanceof CustomDomainError ? 422 : 400;
+        return c.json({ error: err instanceof Error ? err.message : "failed" }, status);
+      }
+    });
+  }
+
   async exportSite(c: Ctx) {
     const session = await authenticateApi(c);
     if (!session) return c.json({ error: "unauthorized" }, 401);
 
     return runForTeam(session.teamId, async () => {
-      const site = await Site.newQuery().where("id", Number(c.req.param("id"))).whereNull("deleted_at").first();
+      const site = await findActiveSite(Number(c.req.param("id")));
       if (!site) return c.json({ error: "not_found" }, 404);
       return c.json(await sites().exportManifest(site));
     });
@@ -231,7 +415,7 @@ export class CloudApiController {
     if (!session) return c.json({ error: "unauthorized" }, 401);
 
     return runForTeam(session.teamId, async () => {
-      const site = await Site.newQuery().where("id", Number(c.req.param("id"))).whereNull("deleted_at").first();
+      const site = await findActiveSite(Number(c.req.param("id")));
       if (!site) return c.json({ error: "not_found" }, 404);
 
       const envParam = String(c.req.query("env") ?? "local");

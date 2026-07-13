@@ -80,14 +80,22 @@ export default function routes(router: Router): void {
 
   // MCP / agent API
   router.get("/api/v1/me", [CloudApiController, "me"]);
+  router.get("/api/v1/billing", [CloudApiController, "billing"]);
+  router.post("/api/v1/billing/checkout", [CloudApiController, "billingCheckout"]);
+  router.post("/api/v1/billing/portal", [CloudApiController, "billingPortal"]);
   router.get("/api/v1/sites", [CloudApiController, "listSites"]);
   router.post("/api/v1/sites", [CloudApiController, "createSite"]);
   router.get("/api/v1/sites/:id", [CloudApiController, "getSite"]);
+  router.post("/api/v1/sites/:id/delete", [CloudApiController, "deleteSite"]);
+  router.post("/api/v1/sites/:id/restore", [CloudApiController, "restoreSite"]);
   router.get("/api/v1/sites/:id/export", [CloudApiController, "exportSite"]);
   router.get("/api/v1/sites/:id/export/sql", [CloudApiController, "exportSql"]);
   router.post("/api/v1/sites/:id/preview", [CloudApiController, "preview"]);
   router.post("/api/v1/sites/:id/publish", [CloudApiController, "publish"]);
   router.get("/api/v1/sites/:id/deploys", [CloudApiController, "deploys"]);
+  router.get("/api/v1/sites/:id/secrets", [CloudApiController, "listSecrets"]);
   router.put("/api/v1/sites/:id/secrets", [CloudApiController, "putSecret"]);
+  router.delete("/api/v1/sites/:id/secrets", [CloudApiController, "deleteSecret"]);
   router.put("/api/v1/sites/:id/custom-domain", [CloudApiController, "setCustomDomain"]);
+  router.delete("/api/v1/sites/:id/custom-domain", [CloudApiController, "clearCustomDomain"]);
 }

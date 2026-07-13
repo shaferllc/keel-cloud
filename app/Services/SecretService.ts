@@ -34,7 +34,9 @@ export class SecretService {
   }
 
   async remove(siteId: number, key: string): Promise<void> {
-    await SiteSecret.query().where("site_id", siteId).where("key", key).delete();
+    const normalized = normalizeSecretKey(key);
+    if (!normalized) return;
+    await SiteSecret.query().where("site_id", siteId).where("key", normalized).delete();
   }
 
   /** Decrypt for inject-at-deploy — never expose in UI. */

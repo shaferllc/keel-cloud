@@ -53,13 +53,35 @@ sqlite3 database.sqlite "INSERT INTO invite_codes (code, max_uses, uses) VALUES 
 
 ## MCP / API
 
-1. Create a token at `/tokens`
+1. Create a token at `/tokens` (plaintext looks like `keel_<selector>.<verifier>`)
 2. Paste the Cursor snippet from that page into `.cursor/mcp.json`
 3. Reload MCP — with `KEEL_CLOUD_TOKEN` set, `keel_cloud_*` tools appear
 4. Cloud HTTP API under `/api/v1/*` (Bearer token)
 
-Typical agent loop: `keel_cloud_create_site` → edit `storage_path` → `keel_cloud_preview` → `keel_cloud_publish` (confirm).
+Typical agent loop: `keel_cloud_create_site` → edit `storage_path` →
+`keel_cloud_set_secret` → `keel_cloud_preview` → `keel_cloud_publish` (confirm).
 
+### `/api/v1` surface
+
+| Method | Path | Notes |
+|--------|------|-------|
+| GET | `/me` | User + plan + team |
+| GET | `/billing` | Plan / limits / owner |
+| POST | `/billing/checkout` | Stripe Checkout URL (owner) |
+| POST | `/billing/portal` | Customer Portal URL (owner) |
+| GET/POST | `/sites` | List / create |
+| GET | `/sites/:id` | Detail |
+| POST | `/sites/:id/delete` | Soft-delete (`confirm: true`) |
+| POST | `/sites/:id/restore` | Restore soft-deleted |
+| POST | `/sites/:id/preview` | Preview deploy |
+| POST | `/sites/:id/publish` | Production (`confirm: true`) |
+| GET | `/sites/:id/deploys` | Deploy history |
+| GET/PUT/DELETE | `/sites/:id/secrets` | List keys / upsert / delete (`?key=`) |
+| PUT/DELETE | `/sites/:id/custom-domain` | Set (+ optional attach) / clear |
+| GET | `/sites/:id/export` | Escape-hatch manifest |
+| GET | `/sites/:id/export/sql` | `.sql` dump (`?env=local\|preview\|production`) |
+
+The token binds to the user's **first team**.
 ## Alpha status
 
 | Piece | Status |
@@ -71,7 +93,7 @@ Typical agent loop: `keel_cloud_create_site` → edit `storage_path` → `keel_c
 | Preview/Publish | Stub without CF creds; **real wrangler + D1** when `CLOUDFLARE_*` set |
 | Hostname routes | **Workers Custom Domains** after deploy (`preview-{slug}.sites…` / `{slug}.sites…`) |
 | SQL dump export | Done — local / preview D1 / production D1 `.sql` downloads |
-| Cloud MCP tools in `keel-mcp` | Done — token-gated `keel_cloud_*` tools |
+| Cloud MCP tools in `keel-mcp` | Done — full `keel_cloud_*` surface (sites, secrets, domains, billing, export) |
 | Stripe Pro | Done — team billing at `/billing`; set `STRIPE_*` + `STRIPE_PRICE_PRO` |
 | Custom domains | Done — Pro-only; CNAME + Workers Custom Domains attach |
 | GitHub org git | Optional — set `GITHUB_TOKEN` + `GITHUB_ORG`; private repo per site |

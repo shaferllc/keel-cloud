@@ -8,10 +8,7 @@ import { TokenService } from "../app/Services/TokenService.js";
 import { SiteService } from "../app/Services/SiteService.js";
 import { runForTeam } from "@shaferllc/keel/teams";
 
-test("Cloud API: token can list sites and get a site", async () => {
-  const app = await createApplication();
-  const client = testClient(app.make(HttpKernel));
-
+async function registerApiUser(client: Awaited<ReturnType<typeof testClient>>) {
   const code = `api-${crypto.randomUUID().slice(0, 8)}`;
   await db("invite_codes").insert({
     code,
@@ -40,12 +37,20 @@ test("Cloud API: token can list sites and get a site", async () => {
   assert.ok(membership);
 
   const { plaintext } = await new TokenService().create(user.id as number, "test");
+  return {
+    api: client.withHeaders({ authorization: `Bearer ${plaintext}` }),
+    teamId: membership.team_id as number,
+  };
+}
 
-  const site = await runForTeam(membership.team_id as number, () =>
+test("Cloud API: token can list sites and get a site", async () => {
+  const app = await createApplication();
+  const client = testClient(app.make(HttpKernel));
+  const { api, teamId } = await registerApiUser(client);
+
+  const site = await runForTeam(teamId, () =>
     new SiteService().create({ name: `Api Site ${Date.now()}`, preset: "minimal" }),
   );
-
-  const api = client.withHeaders({ authorization: `Bearer ${plaintext}` });
 
   const list = await api.get("/api/v1/sites");
   assert.equal(list.status, 200);
@@ -60,4 +65,45 @@ test("Cloud API: token can list sites and get a site", async () => {
 
   const exported = await api.get(`/api/v1/sites/${site.id}/export`);
   assert.equal(exported.status, 200);
+
+  const me = await api.get("/api/v1/me");
+  assert.equal(me.status, 200);
+  assert.equal(me.json<{ team_id: number }>().team_id, teamId);
+
+  const billing = await api.get("/api/v1/billing");
+  assert.equal(billing.status, 200);
+  assert.equal(billing.json<{ plan: string }>().plan, "free");
+});
+
+test("Cloud API: secrets, soft-delete/restore, and confirm gates", async () => {
+  const app = await createApplication();
+  const client = testClient(app.make(HttpKernel));
+  const { api, teamId } = await registerApiUser(client);
+
+  const site = await runForTeam(teamId, () =>
+    new SiteService().create({ name: `Secrets ${Date.now()}`, preset: "minimal" }),
+  );
+
+  assert.equal(
+    (await api.put(`/api/v1/sites/${site.id}/secrets`, { key: "stripe-secret-key", value: "sk_test" })).status,
+    200,
+  );
+
+  const keys = await api.get(`/api/v1/sites/${site.id}/secrets`);
+  assert.equal(keys.status, 200);
+  assert.deepEqual(keys.json<{ keys: string[] }>().keys, ["STRIPE_SECRET_KEY"]);
+
+  assert.equal(
+    (await api.delete(`/api/v1/sites/${site.id}/secrets?key=${encodeURIComponent("STRIPE_SECRET_KEY")}`)).status,
+    200,
+  );
+  assert.deepEqual((await api.get(`/api/v1/sites/${site.id}/secrets`)).json<{ keys: string[] }>().keys, []);
+
+  assert.equal((await api.post(`/api/v1/sites/${site.id}/delete`, {})).status, 422);
+  assert.equal((await api.post(`/api/v1/sites/${site.id}/delete`, { confirm: true })).status, 200);
+  assert.equal((await api.get(`/api/v1/sites/${site.id}`)).status, 404);
+
+  const restored = await api.post(`/api/v1/sites/${site.id}/restore`, {});
+  assert.equal(restored.status, 200);
+  assert.equal((await api.get(`/api/v1/sites/${site.id}`)).status, 200);
 });

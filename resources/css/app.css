@@ -729,6 +729,26 @@
     border-color: var(--color-navy);
   }
 
+  .kc-details > summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .kc-details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .kc-details > summary::before {
+    content: "▸";
+    margin-right: 0.5rem;
+    color: var(--color-harbor);
+    font-size: 0.75rem;
+  }
+
+  .kc-details[open] > summary::before {
+    content: "▾";
+  }
+
   /* ——— Auth split ——— */
   .kc-auth-shell {
     display: grid;
@@ -746,6 +766,8 @@
     position: relative;
     overflow: hidden;
     padding: 3rem;
+    z-index: 1;
+    isolation: isolate;
   }
 
   .kc-auth-brand::before,

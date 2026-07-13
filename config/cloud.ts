@@ -36,5 +36,10 @@ export default {
     "CLOUDFLARE_SITES_ZONE_NAME",
     env("CLOUD_SITES_DOMAIN", "keeljs.cloud"),
   ),
+  /** GitHub org — when set, new sites get a private repo under the org (else file:// local git). */
+  githubToken: env("GITHUB_TOKEN", ""),
+  githubOrg: env("GITHUB_ORG", ""),
+  githubApiUrl: env("GITHUB_API_URL", "https://api.github.com"),
+  githubRepoPrivate: env("GITHUB_REPO_PRIVATE", "true"),
   presets: PRESETS,
 };

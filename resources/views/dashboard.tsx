@@ -10,6 +10,13 @@ type SiteCard = {
   custom_hostname: string | null;
 };
 
+type DeletedCard = {
+  id: number;
+  name: string;
+  slug: string;
+  deleted_at: string | null;
+};
+
 function statusBadge(status: string) {
   if (status === "live") return "kc-badge kc-badge-live";
   return "kc-badge";
@@ -21,14 +28,19 @@ export default function Dashboard({
   isAdmin,
   plan,
   sites,
+  deletedSites,
+  siteLimit,
 }: {
   name: string;
   twoFactor: boolean;
   isAdmin: boolean;
   plan: "free" | "pro";
   sites: SiteCard[];
+  deletedSites: DeletedCard[];
+  siteLimit: number;
 }) {
   const first = name.split(" ")[0] ?? name;
+  const atLimit = sites.length >= siteLimit && Number.isFinite(siteLimit);
 
   return (
     <Layout title="Dashboard">
@@ -51,12 +63,15 @@ export default function Dashboard({
             <span class="kc-rule" aria-hidden="true" />
             <p class="mt-5 text-[1.05rem] leading-relaxed text-[var(--color-muted)]">
               {sites.length === 0
-                ? "Create your first Keel site — pick a preset, then shape it with keel-mcp."
+                ? "Create your first Keel site — pick a preset, wire keel-mcp, then preview."
                 : `${sites.length} site${sites.length === 1 ? "" : "s"} on this team. Preview freely; publish with intent.`}
             </p>
             <div class="mt-5 flex flex-wrap items-center gap-2">
               <span class={plan === "pro" ? "kc-badge kc-badge-pro" : "kc-badge"}>
                 {plan === "pro" ? "Pro" : "Free"}
+              </span>
+              <span class="kc-badge">
+                {sites.length}/{Number.isFinite(siteLimit) ? siteLimit : "∞"} sites
               </span>
               {twoFactor ? <span class="kc-badge">2FA</span> : null}
               {isAdmin ? (
@@ -66,21 +81,32 @@ export default function Dashboard({
               ) : null}
             </div>
           </div>
-          <a class="kc-btn kc-btn-signal kc-rise kc-rise-delay-1" href="/sites/new">
-            New site
-          </a>
+          {atLimit ? (
+            <a class="kc-btn kc-btn-harbor kc-rise kc-rise-delay-1" href="/billing">
+              Upgrade for more sites
+            </a>
+          ) : (
+            <a class="kc-btn kc-btn-signal kc-rise kc-rise-delay-1" href="/sites/new">
+              New site
+            </a>
+          )}
         </div>
 
         <ul class="kc-list kc-rise kc-rise-delay-2 relative z-10 mt-12">
           {sites.length === 0 ? (
             <li class="px-8 py-16 text-center">
               <p class="kc-display text-3xl">No berths yet</p>
-              <p class="mx-auto mt-3 max-w-sm text-[var(--color-muted)]">
-                minimal · api · app · saas — start with a preset, export anytime.
+              <p class="mx-auto mt-3 max-w-md text-[var(--color-muted)]">
+                minimal · api · app · saas — scaffold a preset, shape it with MCP, export anytime.
               </p>
-              <a class="kc-btn kc-btn-primary mt-8" href="/sites/new">
-                Create a site
-              </a>
+              <div class="mt-8 flex flex-wrap justify-center gap-3">
+                <a class="kc-btn kc-btn-primary" href="/sites/new">
+                  Create a site
+                </a>
+                <a class="kc-btn kc-btn-ghost" href="/tokens">
+                  Wire keel-mcp
+                </a>
+              </div>
             </li>
           ) : (
             sites.map((site, i) => (
@@ -119,6 +145,33 @@ export default function Dashboard({
           )}
         </ul>
 
+        {deletedSites.length > 0 ? (
+          <section class="relative z-10 mt-12">
+            <div class="kc-section-label">
+              <h2 class="kc-display text-xl">Recently deleted</h2>
+            </div>
+            <p class="text-sm text-[var(--color-muted)]">Restorable for ~30 days.</p>
+            <ul class="kc-list mt-3">
+              {deletedSites.map((site) => (
+                <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
+                  <div>
+                    <p class="font-semibold">{site.name}</p>
+                    <p class="kc-mono text-xs text-[var(--color-muted)]">
+                      {site.slug}
+                      {site.deleted_at ? ` · ${site.deleted_at}` : ""}
+                    </p>
+                  </div>
+                  <form method="post" action={`/sites/${site.id}/restore`}>
+                    <button class="kc-btn kc-btn-ghost" type="submit">
+                      Restore
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <div class="kc-rise kc-rise-delay-3 relative z-10 mt-10 flex flex-wrap gap-6 text-sm font-semibold text-[var(--color-muted)]">
           <a
             class="underline decoration-[var(--color-fog)] underline-offset-4 hover:text-[var(--color-ink)]"
@@ -137,6 +190,12 @@ export default function Dashboard({
             href="/teams"
           >
             Teams
+          </a>
+          <a
+            class="underline decoration-[var(--color-fog)] underline-offset-4 hover:text-[var(--color-ink)]"
+            href="/terms"
+          >
+            Terms
           </a>
         </div>
 

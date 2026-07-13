@@ -10,6 +10,7 @@ import { AdminController } from "../app/Controllers/AdminController.js";
 import { TokenController } from "../app/Controllers/ApiTokenController.js";
 import { CloudApiController } from "../app/Controllers/CloudApiController.js";
 import { BillingController } from "../app/Controllers/BillingController.js";
+import { LegalController } from "../app/Controllers/LegalController.js";
 
 const authenticated = async (c: Ctx, next: () => Promise<void>) => {
   if (auth().guest()) return c.redirect("/login");
@@ -19,6 +20,9 @@ const authenticated = async (c: Ctx, next: () => Promise<void>) => {
 export default function routes(router: Router): void {
   router.get("/", [HomeController, "index"]);
   router.get("/health", (c: Ctx) => c.json({ ok: true, service: "keel-cloud" }));
+  router.get("/terms", [LegalController, "terms"]);
+  router.get("/abuse", [LegalController, "showAbuse"]);
+  router.post("/abuse", [LegalController, "reportAbuse"]);
 
   router.get("/login", [AuthController, "showLogin"]).name("login");
   router.post("/login", [AuthController, "login"]);
@@ -58,6 +62,7 @@ export default function routes(router: Router): void {
   router.post("/sites/:id/custom-domain/attach", [SiteController, "attachCustomDomain"]).middleware(authenticated);
   router.post("/sites/:id/custom-domain/clear", [SiteController, "clearCustomDomain"]).middleware(authenticated);
   router.post("/sites/:id/delete", [SiteController, "destroy"]).middleware(authenticated);
+  router.post("/sites/:id/restore", [SiteController, "restore"]).middleware(authenticated);
 
   router.get("/tokens", [TokenController, "index"]).middleware(authenticated);
   router.post("/tokens", [TokenController, "store"]).middleware(authenticated);

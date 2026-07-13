@@ -3,3 +3,4 @@ node_modules/
 public/app.css
 *.sqlite
 storage/
+.cursor/mcp.json

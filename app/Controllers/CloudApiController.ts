@@ -170,6 +170,8 @@ export class CloudApiController {
           keel_version: site.keel_version,
           storage_path: site.storage_path,
           git_url: site.git_url,
+          git_html_url: site.git_html_url,
+          git_full_name: site.git_full_name,
           preview_hostname: site.preview_hostname,
           prod_hostname: site.prod_hostname,
           custom_hostname: site.custom_hostname,

@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: keel-cloud
+
+    env:
+      # Tests hit the control plane in-process; skip per-site npm installs.
+      CLOUD_SKIP_NPM_INSTALL: "true"
+      APP_KEY: "ci-test-key-do-not-use-in-prod!!"
+      APP_ENV: testing
+      APP_URL: http://localhost:3000
+      DB_CONNECTION: sqlite
+      DB_URL: file:./database.sqlite
+      CLOUD_SITES_DOMAIN: keeljs.cloud
+      CLOUD_FREE_SITE_LIMIT: "1"
+      CLOUD_SITES_STORAGE: storage/sites
+      # Leave CLOUDFLARE_* unset so preview/publish stay stubbed in unit tests.
+
+    steps:
+      - name: Checkout keel-cloud
+        uses: actions/checkout@v4
+        with:
+          path: keel-cloud
+
+      # package.json depends on @shaferllc/keel via file:../keel
+      - name: Checkout keel
+        uses: actions/checkout@v4
+        with:
+          repository: shaferllc/keel
+          path: keel
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            keel-cloud/package-lock.json
+            keel/package-lock.json
+
+      - name: Build keel
+        working-directory: keel
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install
+        run: npm ci
+
+      - name: CSS
+        run: npm run css:build
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: keel-cloud
+
+    steps:
+      - name: Checkout keel-cloud
+        uses: actions/checkout@v4
+        with:
+          path: keel-cloud
+
+      - name: Checkout keel
+        uses: actions/checkout@v4
+        with:
+          repository: shaferllc/keel
+          path: keel
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            keel-cloud/package-lock.json
+            keel/package-lock.json
+
+      - name: Build keel
+        working-directory: keel
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install
+        run: npm ci
+
+      - name: CSS
+        run: npm run css:build
+
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: keel-cloud
+          command: deploy

@@ -11,7 +11,12 @@ export default function Layout({
   tone?: "app" | "marketing" | "auth";
 }>) {
   const showNav = nav !== false && tone === "app";
-  const bodyClass = "kc-grain kc-mesh min-h-screen text-[var(--color-ink)] antialiased";
+  // Auth keeps a clean split (ink brand + paper form). App/marketing use the paper grid.
+  // Do not put `kc-mesh` on auth — its fixed ::after wash covers the navy brand panel.
+  const bodyClass =
+    tone === "auth"
+      ? "kc-grain min-h-screen bg-[var(--color-mist)] text-[var(--color-ink)] antialiased"
+      : "kc-grain kc-mesh min-h-screen text-[var(--color-ink)] antialiased";
 
   return (
     <html lang="en">
@@ -70,6 +75,15 @@ export default function Layout({
           </header>
         )}
         {children}
+        <footer class="relative z-10 border-t border-[var(--color-line)] px-8 py-5 text-center text-xs text-[var(--color-muted)]">
+          <a class="underline underline-offset-2 hover:text-[var(--color-ink)]" href="/terms">
+            Terms
+          </a>
+          <span class="mx-2 opacity-40">·</span>
+          <a class="underline underline-offset-2 hover:text-[var(--color-ink)]" href="/abuse">
+            Report abuse
+          </a>
+        </footer>
       </body>
     </html>
   );

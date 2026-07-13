@@ -9,7 +9,6 @@ import { TokenService } from "../Services/TokenService.js";
 import TokensIndex from "../../resources/views/tokens/index.js";
 
 const tokens = () => new TokenService();
-const require = createRequire(import.meta.url);
 
 function cloudUrl(): string {
   return String(config("app.url", "http://localhost:3000")).replace(/\/$/, "");
@@ -17,6 +16,11 @@ function cloudUrl(): string {
 
 function localMcpPath(): string {
   try {
+    const base =
+      typeof import.meta.url === "string" && import.meta.url.length > 0
+        ? import.meta.url
+        : `file://${process.cwd()}/`;
+    const require = createRequire(base);
     const keelPkg = require.resolve("@shaferllc/keel/package.json");
     return join(dirname(keelPkg), "bin", "keel-mcp.ts");
   } catch {

@@ -8,8 +8,6 @@ import { config } from "@shaferllc/keel/core";
 
 import type { Preset } from "../../config/cloud.js";
 
-const require = createRequire(import.meta.url);
-
 function walk(dir: string): string[] {
   const out: string[] = [];
   for (const name of readdirSync(dir)) {
@@ -21,6 +19,13 @@ function walk(dir: string): string[] {
 }
 
 function resolveTemplateRoot(preset: Preset): string {
+  // createRequire needs a real module URL — unavailable in the Workers bundle.
+  // Site scaffolding is a Node control-plane job; the edge app only serves the UI/API.
+  const base =
+    typeof import.meta.url === "string" && import.meta.url.length > 0
+      ? import.meta.url
+      : `file://${process.cwd()}/`;
+  const require = createRequire(base);
   const keelPkg = require.resolve("@shaferllc/keel/package.json");
   const root = join(dirname(keelPkg), "templates", preset);
   if (!existsSync(root)) {
@@ -49,8 +54,9 @@ function run(cmd: string, args: string[], cwd: string, env?: NodeJS.ProcessEnv):
 }
 
 /**
- * Materialize a Keel preset on disk and init a local git repo.
- * Forgejo comes later — this is the alpha source of truth under storage/sites.
+ * Materialize a Keel preset on disk and init git.
+ * When GITHUB_TOKEN + GITHUB_ORG are set, creates a private org repo and pushes;
+ * otherwise file:// under storage/sites.
  */
 export class SiteProvisionerService {
   async provision(input: {
@@ -58,7 +64,14 @@ export class SiteProvisionerService {
     preset: Preset;
     keelVersion: string;
     previewHostname: string;
-  }): Promise<{ storagePath: string; gitUrl: string; commitSha: string; logs: string }> {
+  }): Promise<{
+    storagePath: string;
+    gitUrl: string;
+    commitSha: string;
+    logs: string;
+    gitFullName: string | null;
+    gitHtmlUrl: string | null;
+  }> {
     const logs: string[] = [];
     const dest = siteStorageDir(input.slug);
 
@@ -103,8 +116,13 @@ export class SiteProvisionerService {
       logs.push("Skipped npm install (CLOUD_SKIP_NPM_INSTALL)");
     }
 
-    const gitInit = run("git", ["init"], dest);
-    if (!gitInit.ok) throw new Error(`git init failed: ${gitInit.output}`);
+    const gitInit = run("git", ["init", "-b", "main"], dest);
+    if (!gitInit.ok) {
+      // Older git without -b
+      const legacy = run("git", ["init"], dest);
+      if (!legacy.ok) throw new Error(`git init failed: ${legacy.output}`);
+      run("git", ["checkout", "-b", "main"], dest);
+    }
     run("git", ["config", "user.email", "cloud@keeljs.cloud"], dest);
     run("git", ["config", "user.name", "Keel Cloud"], dest);
     run("git", ["add", "-A"], dest);
@@ -114,11 +132,36 @@ export class SiteProvisionerService {
     const sha = run("git", ["rev-parse", "HEAD"], dest);
     logs.push(`git commit ${sha.output}`);
 
+    let gitUrl = `file://${dest}/.git`;
+    let gitFullName: string | null = null;
+    let gitHtmlUrl: string | null = null;
+
+    const { GitHubService, githubConfigured } = await import("./GitHubService.js");
+    if (githubConfigured()) {
+      const github = new GitHubService();
+      const repo = await github.createRepo(input.slug, `Keel Cloud site · ${input.preset}`);
+      gitFullName = repo.fullName;
+      gitHtmlUrl = repo.htmlUrl;
+      gitUrl = github.publicCloneUrl(repo.cloneUrl);
+      const pushUrl = github.pushUrl(repo.cloneUrl);
+      run("git", ["remote", "remove", "origin"], dest);
+      const addRemote = run("git", ["remote", "add", "origin", pushUrl], dest);
+      if (!addRemote.ok) throw new Error(`git remote add failed: ${addRemote.output}`);
+      const push = run("git", ["push", "-u", "origin", "HEAD:main"], dest);
+      if (!push.ok) throw new Error(`git push to GitHub failed: ${push.output}`);
+      run("git", ["remote", "set-url", "origin", gitUrl], dest);
+      logs.push(`GitHub ${repo.fullName} → ${gitUrl}`);
+    } else {
+      logs.push("GitHub not configured — local file:// git only");
+    }
+
     return {
       storagePath: dest,
-      gitUrl: `file://${dest}/.git`,
+      gitUrl,
       commitSha: sha.ok ? sha.output : "unknown",
       logs: logs.join("\n"),
+      gitFullName,
+      gitHtmlUrl,
     };
   }
 

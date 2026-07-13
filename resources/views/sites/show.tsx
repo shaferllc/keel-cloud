@@ -9,6 +9,8 @@ type Site = {
   keel_version: string;
   git_url: string | null;
   storage_path: string | null;
+  git_html_url: string | null;
+  git_full_name: string | null;
   preview_hostname: string | null;
   prod_hostname: string | null;
   preview_hostname_status: string | null;
@@ -83,6 +85,10 @@ function deployBadge(environment: string, status: string) {
   return "kc-badge kc-badge-preview";
 }
 
+function lastDeploy(deploys: Deploy[], environment: string): Deploy | null {
+  return deploys.find((d) => d.environment === environment) ?? null;
+}
+
 export default function SiteShow({
   site,
   deploys,
@@ -92,6 +98,7 @@ export default function SiteShow({
   dns,
   flash,
   error,
+  justCreated,
 }: {
   site: Site;
   deploys: Deploy[];
@@ -101,7 +108,12 @@ export default function SiteShow({
   dns: DnsHint | null;
   flash: string | null;
   error: string | null;
+  justCreated?: boolean;
 }) {
+  const preview = lastDeploy(deploys, "preview");
+  const production = lastDeploy(deploys, "production");
+  const showMcpNudge = justCreated || site.status === "draft" || deploys.length === 0;
+
   return (
     <Layout title={site.name}>
       <main class="kc-page kc-corners">
@@ -146,10 +158,54 @@ export default function SiteShow({
         {error ? <p class="kc-flash kc-flash-error relative z-10 mt-6">{error}</p> : null}
         {flash ? <p class="kc-flash kc-flash-ok relative z-10 mt-6">{flash}</p> : null}
 
+        {showMcpNudge ? (
+          <section class="kc-panel kc-panel-signal relative z-10 mt-8 p-6 kc-rise">
+            <div class="kc-section-label">
+              <h2 class="kc-display text-xl">Shape with MCP</h2>
+            </div>
+            <p class="max-w-2xl text-sm text-[var(--color-muted)]">
+              Create a token, wire <span class="kc-mono text-xs">keel-mcp</span>, then edit{" "}
+              <span class="kc-mono text-xs">{site.storage_path ?? "storage/sites/…"}</span> from
+              your IDE. Preview freely; publish with confirm.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <a class="kc-btn kc-btn-harbor" href="/tokens">
+                Open tokens
+              </a>
+              <a class="kc-btn kc-btn-ghost" href={`/sites/${site.id}/export`}>
+                Export manifest
+              </a>
+            </div>
+          </section>
+        ) : null}
+
+        <section class="relative z-10 mt-8 grid gap-4 sm:grid-cols-2">
+          <div class="kc-well kc-rise">
+            <p class="kc-kicker">Last preview</p>
+            <p class="mt-2 text-lg font-semibold tracking-tight">
+              {preview ? `${preview.status}` : "Not deployed"}
+            </p>
+            <p class="mt-1 kc-mono text-xs text-[var(--color-muted)]">
+              {preview?.commit_sha ?? "—"}
+              {preview?.created_at ? ` · ${preview.created_at}` : ""}
+            </p>
+          </div>
+          <div class="kc-well kc-rise kc-rise-delay-1">
+            <p class="kc-kicker">Last production</p>
+            <p class="mt-2 text-lg font-semibold tracking-tight">
+              {production ? `${production.status}` : "Not published"}
+            </p>
+            <p class="mt-1 kc-mono text-xs text-[var(--color-muted)]">
+              {production?.commit_sha ?? "—"}
+              {production?.created_at ? ` · ${production.created_at}` : ""}
+            </p>
+          </div>
+        </section>
+
         <section class="relative z-10 mt-10 grid gap-6 lg:grid-cols-2">
           <div class="kc-panel kc-rise kc-rise-delay-2 p-6">
             <div class="kc-section-label">
-              <h2 class="kc-display text-xl">URLs</h2>
+              <h2 class="kc-display text-xl">URLs & source</h2>
             </div>
             <dl class="mt-2 space-y-4">
               <HostRow
@@ -165,80 +221,108 @@ export default function SiteShow({
               />
               <div>
                 <dt class="kc-kicker !text-[0.65rem]">Git</dt>
-                <dd class="mt-1 break-all kc-mono text-xs text-[var(--color-muted)]">
-                  {site.git_url ?? "—"}
+                <dd class="mt-1 break-all text-sm">
+                  {site.git_html_url ? (
+                    <a
+                      class="font-semibold text-[var(--color-harbor-deep)] underline underline-offset-2"
+                      href={site.git_html_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {site.git_full_name ?? site.git_html_url}
+                    </a>
+                  ) : null}
+                  <span class="mt-1 block kc-mono text-xs text-[var(--color-muted)]">
+                    {site.git_url ?? "—"}
+                  </span>
                 </dd>
               </div>
               <div>
-                <dt class="kc-kicker !text-[0.65rem]">Storage</dt>
+                <dt class="kc-kicker !text-[0.65rem]">Local storage</dt>
                 <dd class="mt-1 break-all kc-mono text-xs text-[var(--color-muted)]">
                   {site.storage_path ?? "—"}
                 </dd>
               </div>
-              <div>
-                <dt class="kc-kicker !text-[0.65rem]">D1 · preview / prod</dt>
-                <dd class="mt-1 break-all kc-mono text-xs text-[var(--color-muted)]">
-                  {site.preview_d1_database_id ?? "—"} / {site.prod_d1_database_id ?? "—"}
-                </dd>
-              </div>
             </dl>
-            <div class="mt-6 flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--color-line)] pt-4 text-sm">
-              <a
-                class="font-semibold text-[var(--color-harbor-deep)] underline underline-offset-2"
-                href={`/sites/${site.id}/export`}
-              >
-                Export manifest
-              </a>
-              <a class="underline underline-offset-2" href={`/sites/${site.id}/export/sql?env=local`}>
-                SQL local
-              </a>
-              <a class="underline underline-offset-2" href={`/sites/${site.id}/export/sql?env=preview`}>
-                SQL preview
-              </a>
-              <a
-                class="underline underline-offset-2"
-                href={`/sites/${site.id}/export/sql?env=production`}
-              >
-                SQL prod
-              </a>
-            </div>
           </div>
 
           <div class="kc-panel kc-rise kc-rise-delay-3 p-6">
             <div class="kc-section-label">
-              <h2 class="kc-display text-xl">Secrets</h2>
+              <h2 class="kc-display text-xl">Export</h2>
             </div>
             <p class="text-sm text-[var(--color-muted)]">
-              Encrypted at rest. Never in git or this UI.
+              Full project anytime — code via git/storage, data as SQL dumps.
             </p>
-            <ul class="mt-4 space-y-1.5 text-sm">
-              {secretKeys.length === 0 ? (
-                <li class="text-[var(--color-muted)]">None yet.</li>
-              ) : (
-                secretKeys.map((k) => (
-                  <li class="kc-mono text-xs before:mr-2 before:text-[var(--color-harbor)] before:content-['▸']">
-                    {k}
-                  </li>
-                ))
-              )}
-            </ul>
-            <form method="post" action={`/sites/${site.id}/secrets`} class="mt-5 flex flex-col gap-3">
-              <label class="kc-label">
-                Key
-                <input class="kc-input kc-mono" name="key" placeholder="KEY" required />
-              </label>
-              <label class="kc-label">
-                Value
-                <input class="kc-input" name="value" type="password" placeholder="Value" required />
-              </label>
-              <button class="kc-btn kc-btn-ghost self-start" type="submit">
-                Save secret
-              </button>
-            </form>
+            <div class="mt-5 flex flex-col gap-2">
+              <a class="kc-btn kc-btn-ghost self-start" href={`/sites/${site.id}/export`}>
+                Export manifest (JSON)
+              </a>
+              <div class="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                <a class="underline underline-offset-2" href={`/sites/${site.id}/export/sql?env=local`}>
+                  SQL local
+                </a>
+                <a
+                  class="underline underline-offset-2"
+                  href={`/sites/${site.id}/export/sql?env=preview`}
+                >
+                  SQL preview
+                </a>
+                <a
+                  class="underline underline-offset-2"
+                  href={`/sites/${site.id}/export/sql?env=production`}
+                >
+                  SQL prod
+                </a>
+              </div>
+            </div>
+            <p class="mt-4 kc-mono text-xs text-[var(--color-muted)]">
+              D1 · {site.preview_d1_database_id ?? "—"} / {site.prod_d1_database_id ?? "—"}
+            </p>
           </div>
         </section>
 
-        <section class="kc-panel kc-panel-signal kc-rise kc-rise-delay-4 relative z-10 mt-6 p-6">
+        <section class="kc-panel relative z-10 mt-6 p-6 kc-rise">
+          <div class="kc-section-label">
+            <h2 class="kc-display text-xl">Secrets vault</h2>
+          </div>
+          <p class="text-sm text-[var(--color-muted)]">
+            Encrypted at rest. Injected on preview/publish. Never in git or this UI.
+          </p>
+          <ul class="mt-4 space-y-2">
+            {secretKeys.length === 0 ? (
+              <li class="text-sm text-[var(--color-muted)]">No secrets yet.</li>
+            ) : (
+              secretKeys.map((k) => (
+                <li class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)] py-2 last:border-0">
+                  <span class="kc-mono text-xs before:mr-2 before:text-[var(--color-harbor)] before:content-['▸']">
+                    {k}
+                  </span>
+                  <form method="post" action={`/sites/${site.id}/secrets/delete`}>
+                    <input type="hidden" name="key" value={k} />
+                    <button class="kc-btn-danger text-xs" type="submit">
+                      Remove
+                    </button>
+                  </form>
+                </li>
+              ))
+            )}
+          </ul>
+          <form method="post" action={`/sites/${site.id}/secrets`} class="mt-5 grid gap-3 sm:grid-cols-2">
+            <label class="kc-label">
+              Key
+              <input class="kc-input kc-mono" name="key" placeholder="STRIPE_SECRET_KEY" required />
+            </label>
+            <label class="kc-label">
+              Value
+              <input class="kc-input" name="value" type="password" placeholder="Value" required />
+            </label>
+            <button class="kc-btn kc-btn-ghost self-start sm:col-span-2" type="submit">
+              Save secret
+            </button>
+          </form>
+        </section>
+
+        <section class="kc-panel kc-panel-signal relative z-10 mt-6 p-6">
           <div class="kc-section-label">
             <h2 class="kc-display text-xl">Custom domain</h2>
           </div>
@@ -287,57 +371,75 @@ export default function SiteShow({
               ) : null}
             </>
           ) : (
-            <p class="text-sm text-[var(--color-muted)]">
-              Custom domains unlock on Pro.{" "}
-              <a
-                class="font-semibold text-[var(--color-harbor-deep)] underline underline-offset-2"
-                href="/billing"
-              >
-                Upgrade
+            <div class="kc-well mt-2">
+              <p class="text-sm text-[var(--color-muted)]">
+                Custom domains unlock on Pro — point your hostname at{" "}
+                <span class="kc-mono text-xs">{site.prod_hostname ?? "slug.keeljs.cloud"}</span>{" "}
+                after upgrade.
+              </p>
+              <a class="kc-btn kc-btn-harbor mt-4" href="/billing">
+                Upgrade to Pro
               </a>
-              .
-            </p>
+            </div>
           )}
         </section>
 
         <section class="relative z-10 mt-10">
           <div class="kc-section-label">
-            <h2 class="kc-display text-xl">Recent deploys</h2>
+            <h2 class="kc-display text-xl">Deploy log</h2>
           </div>
           <ul class="kc-list mt-2">
             {deploys.length === 0 ? (
-              <li class="px-5 py-8 text-sm text-[var(--color-muted)]">No deploys yet.</li>
+              <li class="px-5 py-8 text-sm text-[var(--color-muted)]">
+                No deploys yet — run preview when you’re ready.
+              </li>
             ) : (
-              deploys.map((d) => (
+              deploys.map((d, i) => (
                 <li class="px-5 py-4">
-                  <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span class="flex flex-wrap items-center gap-2 font-semibold">
-                      <span class={deployBadge(d.environment, d.status)}>
-                        {d.environment}
+                  <details class="kc-details" open={i === 0 ? true : undefined}>
+                    <summary class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <span class="flex flex-wrap items-center gap-2 font-semibold">
+                        <span class={deployBadge(d.environment, d.status)}>{d.environment}</span>
+                        {d.status}
+                        {d.created_at ? (
+                          <span class="font-normal text-[var(--color-muted)]">{d.created_at}</span>
+                        ) : null}
                       </span>
-                      {d.status}
-                    </span>
-                    <span class="kc-mono text-xs text-[var(--color-muted)]">{d.commit_sha}</span>
-                  </div>
-                  {d.logs ? <pre class="kc-code kc-code-scroll mt-3">{d.logs}</pre> : null}
-                  {d.error ? <p class="mt-2 text-sm text-[var(--color-danger)]">{d.error}</p> : null}
+                      <span class="kc-mono text-xs text-[var(--color-muted)]">{d.commit_sha}</span>
+                    </summary>
+                    {d.logs ? <pre class="kc-code kc-code-scroll mt-3">{d.logs}</pre> : null}
+                    {d.error ? <p class="mt-2 text-sm text-[var(--color-danger)]">{d.error}</p> : null}
+                  </details>
                 </li>
               ))
             )}
           </ul>
         </section>
 
-        <div class="relative z-10 mt-12 flex flex-wrap items-end justify-between gap-4">
-          <form method="post" action={`/sites/${site.id}/delete`}>
+        <section class="relative z-10 mt-12 border-t border-[var(--color-line)] pt-8">
+          <div class="kc-section-label">
+            <h2 class="kc-display text-xl">Danger zone</h2>
+          </div>
+          <p class="max-w-xl text-sm text-[var(--color-muted)]">
+            Soft-delete detaches hostnames immediately. Source is kept ~30 days — restore from the
+            dashboard if you change your mind.
+          </p>
+          <form method="post" action={`/sites/${site.id}/delete`} class="mt-5 space-y-3">
+            <label class="flex items-start gap-2 text-sm text-[var(--color-muted)]">
+              <input type="checkbox" name="confirm_delete" value="1" required class="mt-1" />
+              I understand hostnames detach now and restore is available for ~30 days.
+            </label>
             <button class="kc-btn-danger" type="submit">
               Soft-delete site
             </button>
           </form>
-          <p class="kc-meta-bar !mt-0 !border-0 !pt-0">
-            <span>preview freely</span>
-            <span>publish with confirm</span>
-          </p>
-        </div>
+        </section>
+
+        <p class="kc-meta-bar relative z-10">
+          <span>preview freely</span>
+          <span>publish with confirm</span>
+          <a href="/abuse">Report abuse</a>
+        </p>
       </main>
     </Layout>
   );

@@ -24,6 +24,7 @@ async function renderShow(
   site: Site,
   flash: string | null = null,
   error: string | null = null,
+  opts: { justCreated?: boolean } = {},
 ) {
   const deploys = await SiteDeploy.newQuery()
     .where("site_id", site.id)
@@ -48,6 +49,8 @@ async function renderShow(
         keel_version: site.keel_version,
         git_url: site.git_url,
         storage_path: site.storage_path,
+        git_html_url: site.git_html_url,
+        git_full_name: site.git_full_name,
         preview_hostname: site.preview_hostname,
         prod_hostname: site.prod_hostname,
         preview_hostname_status: site.preview_hostname_status,
@@ -72,6 +75,7 @@ async function renderShow(
       dns,
       flash,
       error,
+      justCreated: opts.justCreated ?? false,
     }),
   );
 }
@@ -101,7 +105,13 @@ export class SiteController {
 
   async create(c: Ctx) {
     if (!(await auth().user())) return c.redirect("/login");
-    return c.html(await view(SiteNew, { presets: [...PRESETS], error: null }));
+    let atLimit = false;
+    try {
+      await sites().assertCanCreate();
+    } catch (err) {
+      atLimit = err instanceof SiteLimitError;
+    }
+    return c.html(await view(SiteNew, { presets: [...PRESETS], error: null, atLimit }));
   }
 
   async store(c: Ctx) {
@@ -113,11 +123,15 @@ export class SiteController {
         name: String(body.name ?? ""),
         preset: String(body.preset ?? "minimal"),
       });
-      return c.redirect(`/sites/${site.id}`);
+      return c.redirect(`/sites/${site.id}?created=1`);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Could not create site.";
       return c.html(
-        await view(SiteNew, { presets: [...PRESETS], error: message }),
+        await view(SiteNew, {
+          presets: [...PRESETS],
+          error: message,
+          atLimit: err instanceof SiteLimitError,
+        }),
         err instanceof SiteLimitError ? 422 : 400,
       );
     }
@@ -131,7 +145,8 @@ export class SiteController {
       .whereNull("deleted_at")
       .first();
     if (!site) return c.text("Site not found.", 404);
-    return renderShow(c, site);
+    const justCreated = String(c.req.query("created") ?? "") === "1";
+    return renderShow(c, site, null, null, { justCreated });
   }
 
   async setCustomDomain(c: Ctx) {
@@ -291,7 +306,30 @@ export class SiteController {
       .whereNull("deleted_at")
       .first();
     if (!site) return c.text("Site not found.", 404);
+
+    const body = await c.req.parseBody();
+    if (String(body.confirm_delete ?? "") !== "1") {
+      return renderShow(c, site, null, "Confirm soft-delete to continue.");
+    }
+
     await sites().softDelete(site);
     return c.redirect("/dashboard");
+  }
+
+  async restore(c: Ctx) {
+    if (!(await auth().user())) return c.redirect("/login");
+    const row = await Site.withoutGlobalScopes()
+      .where("id", Number(c.req.param("id")))
+      .whereNotNull("deleted_at")
+      .first();
+    if (!row) return c.text("Deleted site not found.", 404);
+
+    try {
+      const site = await Site.fromRow(row as Record<string, unknown>);
+      const restored = await sites().restore(site);
+      return c.redirect(`/sites/${restored.id}`);
+    } catch (err) {
+      return c.text(err instanceof Error ? err.message : "Restore failed.", 422);
+    }
   }
 }

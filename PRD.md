@@ -24,4 +24,6 @@ Private-alpha control plane for hosting Keel apps.
 
 Invite → create from preset → **local git under `storage/sites`** → MCP/API token → preview/publish (**wrangler + D1 + Workers Custom Domains** when `CLOUDFLARE_*` set, else stub) → secrets → deploy logs → admin → export manifest.
 
-Deferred: Forgejo, R2, teams invite product gates, gallery, status page, preview idle-sleep, browser chat.
+Deferred: R2, teams invite product gates, gallery, status page, preview idle-sleep, browser chat.
+
+Git host: private repos under a platform **GitHub org** via `GITHUB_TOKEN` + `GITHUB_ORG` — creates repo + push on site create; otherwise `file://` under `storage/sites`.

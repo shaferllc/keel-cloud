@@ -33,6 +33,8 @@ export class Site extends TenantModel {
     "custom_hostname",
     "custom_hostname_status",
     "custom_worker_domain_id",
+    "git_full_name",
+    "git_html_url",
     "deleted_at",
   ];
   static override timestamps = true;
@@ -59,5 +61,12 @@ export class Site extends TenantModel {
   declare custom_hostname: string | null;
   declare custom_hostname_status: string | null;
   declare custom_worker_domain_id: string | null;
+  declare git_full_name: string | null;
+  declare git_html_url: string | null;
   declare deleted_at: string | null;
+
+  /** Hydrate a row from `withoutGlobalScopes()` (returns a Model, not a plain Row). */
+  static async fromRow(row: Record<string, unknown>): Promise<Site> {
+    return this.hydrate(row);
+  }
 }

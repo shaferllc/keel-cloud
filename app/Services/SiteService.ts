@@ -101,6 +101,8 @@ export class SiteService {
       status: "draft",
       git_url: null,
       storage_path: null,
+      git_full_name: null,
+      git_html_url: null,
       preview_hostname: previewHostname,
       prod_hostname: `${slug}.${domain}`,
       preview_worker: `kc-preview-${slug}`,
@@ -118,6 +120,12 @@ export class SiteService {
       await site.update({
         storage_path: provisioned.storagePath,
         git_url: provisioned.gitUrl,
+        ...(provisioned.gitFullName
+          ? {
+              git_full_name: provisioned.gitFullName,
+              git_html_url: provisioned.gitHtmlUrl ?? provisioned.gitUrl,
+            }
+          : {}),
       });
     } catch (err) {
       await site.update({
@@ -149,8 +157,22 @@ export class SiteService {
       deleted_at: new Date().toISOString(),
       preview_hostname_status: "detached",
       prod_hostname_status: "detached",
-      custom_hostname_status: site.custom_hostname ? "detached" : site.custom_hostname_status,
+      custom_hostname_status: site.custom_hostname ? "detached" : null,
     });
+  }
+
+  /** Undo soft-delete within the retention window (URLs stay detached until redeploy). */
+  async restore(site: Site): Promise<Site> {
+    if (!site.deleted_at) return site;
+    await this.assertCanCreate();
+    await site.update({
+      status: "draft",
+      deleted_at: null,
+      preview_hostname_status: null,
+      prod_hostname_status: null,
+      custom_hostname_status: site.custom_hostname ? "pending" : null,
+    });
+    return (await Site.find(site.id)) ?? site;
   }
 
   async deploy(site: Site, environment: "preview" | "production", opts: { confirm?: boolean } = {}) {
@@ -201,6 +223,8 @@ export class SiteService {
       keel_version: site.keel_version,
       git_url: site.git_url,
       storage_path: site.storage_path,
+      git_html_url: site.git_html_url,
+      git_full_name: site.git_full_name,
       preview_hostname: site.preview_hostname,
       prod_hostname: site.prod_hostname,
       custom_hostname: site.custom_hostname,

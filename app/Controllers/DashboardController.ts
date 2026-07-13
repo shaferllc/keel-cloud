@@ -15,8 +15,21 @@ export class DashboardController {
     user = await ensureSuperuserFlag(user);
 
     const sites = await Site.newQuery().whereNull("deleted_at").orderBy("id", "desc").get();
-    const team = await new TeamPlanService().currentTeam();
-    const plan = team ? await new TeamPlanService().plan(team) : "free";
+    const deletedSites = await Site.withoutGlobalScopes()
+      .whereNotNull("deleted_at")
+      .orderBy("deleted_at", "desc")
+      .limit(10)
+      .get();
+    const planService = new TeamPlanService();
+    const team = await planService.currentTeam();
+    const plan = team ? await planService.plan(team) : "free";
+    const siteLimit = team ? await planService.siteLimit(team) : 1;
+
+    // Scope deleted list to current team when possible
+    const teamId = team?.id;
+    const deletedForTeam = teamId
+      ? deletedSites.filter((s) => s.team_id === teamId)
+      : deletedSites;
 
     return c.html(
       await view(Dashboard, {
@@ -24,6 +37,7 @@ export class DashboardController {
         twoFactor: hasTwoFactor(user as never),
         isAdmin: isSuperuser(user),
         plan,
+        siteLimit,
         sites: sites.map((s) => ({
           id: s.id,
           name: s.name,
@@ -32,6 +46,12 @@ export class DashboardController {
           status: s.status,
           prod_hostname: s.prod_hostname,
           custom_hostname: s.custom_hostname,
+        })),
+        deletedSites: deletedForTeam.map((s) => ({
+          id: Number(s.id),
+          name: String(s.name),
+          slug: String(s.slug),
+          deleted_at: s.deleted_at != null ? String(s.deleted_at) : null,
         })),
       }),
     );

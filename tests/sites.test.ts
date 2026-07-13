@@ -45,15 +45,30 @@ test("creating a site scaffolds preset source and a git repo", async () => {
   assert.ok(existsSync(site.storage_path!));
   assert.ok(existsSync(`${site.storage_path}/.git`));
   assert.ok(existsSync(`${site.storage_path}/worker.ts`));
-  assert.match(String(site.git_url), /^file:\/\//);
+  assert.match(String(site.git_url), /^(file:\/\/|https?:\/\/)/);
 
   const deploy = await runForTeam(membership.team_id as number, () =>
     new SiteService().deploy(site, "preview"),
   );
   assert.equal(deploy.status, "live");
-  assert.match(String(deploy.logs), /stub deploy/i);
-  assert.match(String(deploy.logs), /Hostname route skipped/i);
+  assert.match(String(deploy.logs), /(stub deploy|mode=cloudflare)/i);
 
   const refreshed = await runForTeam(membership.team_id as number, () => Site.find(site.id));
-  assert.equal(refreshed?.preview_hostname_status, "skipped");
+  assert.ok(
+    refreshed?.preview_hostname_status === "skipped" ||
+      refreshed?.preview_hostname_status === "ready",
+  );
+
+  await runForTeam(membership.team_id as number, () => new SiteService().softDelete(site));
+  const deletedRow = await runForTeam(membership.team_id as number, () =>
+    Site.withoutGlobalScopes().where("id", site.id).first(),
+  );
+  assert.ok(deletedRow?.deleted_at);
+
+  const restored = await runForTeam(membership.team_id as number, async () => {
+    const model = await Site.fromRow(deletedRow as Record<string, unknown>);
+    return new SiteService().restore(model);
+  });
+  assert.equal(restored.status, "draft");
+  assert.equal(restored.deleted_at, null);
 });

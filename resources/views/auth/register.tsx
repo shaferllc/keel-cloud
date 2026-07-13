@@ -56,6 +56,13 @@ export default function Register({ error }: { error: string | null }) {
             <button class="kc-btn kc-btn-primary mt-2" type="submit">
               Create account
             </button>
+            <p class="text-xs text-[var(--color-muted)]">
+              By joining you agree to the{" "}
+              <a class="underline underline-offset-2" href="/terms">
+                terms
+              </a>
+              .
+            </p>
           </form>
 
           <p class="kc-rise kc-rise-delay-3 mt-8 text-sm text-[var(--color-muted)]">

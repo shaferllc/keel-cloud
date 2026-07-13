@@ -11,6 +11,24 @@ Hosted control plane for Keel sites: invite-only alpha → preset → git → MC
 | `preview-*.keeljs.cloud` / `*.keeljs.cloud` | Customer preview / prod sites |
 | `keeljs.cloud` | SaaS landing / redirect |
 
+## CI / deploy
+
+GitHub Actions (`.github/workflows/ci.yml`):
+
+| Trigger | Jobs |
+|---------|------|
+| PR / push | Install sibling `shaferllc/keel`, typecheck, test |
+| Push to `main` / `master` | Same, then `wrangler deploy` |
+
+Repo secrets required for deploy:
+
+| Secret | Purpose |
+|--------|---------|
+| `CLOUDFLARE_API_TOKEN` | Workers deploy (same scopes as local `.env`) |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account |
+
+Worker secrets (`APP_KEY`, `CLOUDFLARE_API_TOKEN` for customer deploys, Stripe, etc.) stay in the Cloudflare dashboard / `wrangler secret` — the Action only uploads the Worker bundle + `wrangler.jsonc` vars.
+
 ## Local
 
 ```bash
@@ -48,7 +66,7 @@ Typical agent loop: `keel_cloud_create_site` → edit `storage_path` → `keel_c
 |-------|--------|
 | Invite gate + admin | Done |
 | Sites from presets | Done — copies template to `storage/sites/{slug}` |
-| Local git per site | Done (`file://…/.git`; Forgejo later) |
+| Local git per site | Done (`file://…/.git`; GitHub org when configured) |
 | Secrets vault | Done (encrypt at rest; inject via wrangler when CF set) |
 | Preview/Publish | Stub without CF creds; **real wrangler + D1** when `CLOUDFLARE_*` set |
 | Hostname routes | **Workers Custom Domains** after deploy (`preview-{slug}.sites…` / `{slug}.sites…`) |
@@ -56,6 +74,18 @@ Typical agent loop: `keel_cloud_create_site` → edit `storage_path` → `keel_c
 | Cloud MCP tools in `keel-mcp` | Done — token-gated `keel_cloud_*` tools |
 | Stripe Pro | Done — team billing at `/billing`; set `STRIPE_*` + `STRIPE_PRICE_PRO` |
 | Custom domains | Done — Pro-only; CNAME + Workers Custom Domains attach |
+| GitHub org git | Optional — set `GITHUB_TOKEN` + `GITHUB_ORG`; private repo per site |
+
+### GitHub org git
+
+Create a dedicated org ([keel-js](https://github.com/keel-js)). Use a PAT (or later a GitHub App) that can create private repos in that org. Set:
+
+```
+GITHUB_TOKEN=…
+GITHUB_ORG=keel-js
+```
+
+Site create then opens `org/{slug}`, pushes `main`, and stores the clone/HTML URLs. Without these, alpha keeps local git under `storage/sites/{slug}`.
 
 ### Stripe Pro
 

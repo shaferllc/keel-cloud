@@ -11,15 +11,24 @@ export default function Teams({ teams, current, projects, invitations }: Props) 
   return (
     <Layout title="Teams">
       <main class="kc-page kc-page-mid">
-        <p class="kc-kicker">Sharing</p>
-        <h1 class="kc-display mt-2 text-4xl">Teams</h1>
-        <p class="mt-3 text-[var(--color-muted)]">
-          Personal by default. Create a team when you need to share sites.
-        </p>
+        <span class="kc-watermark" aria-hidden="true">
+          Crew
+        </span>
 
-        <section class="mt-10">
-          <h2 class="kc-display text-xl">Your teams</h2>
-          <ul class="kc-list mt-4">
+        <div class="relative z-10 kc-rise">
+          <p class="kc-kicker">Sharing</p>
+          <h1 class="kc-display mt-2 text-[clamp(2.4rem,5vw,3.75rem)]">Teams</h1>
+          <span class="kc-rule" aria-hidden="true" />
+          <p class="mt-4 text-[var(--color-muted)]">
+            Personal by default. Create a team when you need to share sites.
+          </p>
+        </div>
+
+        <section class="relative z-10 kc-rise kc-rise-delay-1 mt-10">
+          <div class="kc-section-label">
+            <h2 class="kc-display text-xl">Your teams</h2>
+          </div>
+          <ul class="kc-list">
             {teams.map((team) => (
               <li class="flex items-center justify-between gap-3 px-5 py-3.5">
                 <span class="font-medium">
@@ -48,12 +57,14 @@ export default function Teams({ teams, current, projects, invitations }: Props) 
           </form>
         </section>
 
-        <section class="mt-12">
-          <h2 class="kc-display text-xl">Projects in this team</h2>
-          <p class="mt-1 text-sm text-[var(--color-muted)]">
+        <section class="relative z-10 kc-rise kc-rise-delay-2 mt-12">
+          <div class="kc-section-label">
+            <h2 class="kc-display text-xl">Projects in this team</h2>
+          </div>
+          <p class="mb-4 text-sm text-[var(--color-muted)]">
             Scoped automatically — another team’s project isn’t hidden, it’s a 404.
           </p>
-          <ul class="kc-list mt-4">
+          <ul class="kc-list">
             {projects.length === 0 ? (
               <li class="px-5 py-6 text-sm text-[var(--color-muted)]">No projects listed.</li>
             ) : (
@@ -70,9 +81,11 @@ export default function Teams({ teams, current, projects, invitations }: Props) 
           </form>
         </section>
 
-        <section class="mt-12">
-          <h2 class="kc-display text-xl">Invitations</h2>
-          <ul class="kc-list mt-4">
+        <section class="relative z-10 kc-rise kc-rise-delay-3 mt-12">
+          <div class="kc-section-label">
+            <h2 class="kc-display text-xl">Invitations</h2>
+          </div>
+          <ul class="kc-list">
             {invitations.length === 0 ? (
               <li class="px-5 py-6 text-sm text-[var(--color-muted)]">No pending invitations.</li>
             ) : (

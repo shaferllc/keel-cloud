@@ -5,8 +5,9 @@ export default function SiteNew({ presets, error }: { presets: string[]; error: 
     <Layout title="New site">
       <main class="kc-page kc-page-narrow">
         <p class="kc-kicker kc-rise">Scaffold</p>
-        <h1 class="kc-display kc-rise kc-rise-delay-1 mt-2 text-4xl">New site</h1>
-        <p class="kc-rise kc-rise-delay-2 mt-3 text-[var(--color-muted)]">
+        <h1 class="kc-display kc-rise kc-rise-delay-1 mt-2 text-[clamp(2.4rem,5vw,3.5rem)]">New site</h1>
+        <span class="kc-rule kc-rise kc-rise-delay-1" aria-hidden="true" />
+        <p class="kc-rise kc-rise-delay-2 mt-4 text-[var(--color-muted)]">
           Pick a Keel preset. Customize via <span class="kc-mono text-sm">keel-mcp</span>, then preview and
           publish.
         </p>

@@ -44,29 +44,43 @@ export default function TokensIndex({
   return (
     <Layout title="API tokens">
       <main class="kc-page kc-page-mid">
-        <p class="kc-kicker kc-rise">MCP</p>
-        <h1 class="kc-display kc-rise kc-rise-delay-1 mt-2 text-4xl">API tokens</h1>
-        <p class="kc-rise kc-rise-delay-2 mt-3 max-w-lg text-[var(--color-muted)]">
-          Wire <span class="kc-mono text-sm">KEEL_CLOUD_TOKEN</span> into{" "}
-          <span class="kc-mono text-sm">keel-mcp</span> so the agent can create, preview, and publish.
-        </p>
+        <span class="kc-watermark" aria-hidden="true">
+          MCP
+        </span>
+
+        <div class="relative z-10">
+          <p class="kc-kicker kc-rise">MCP</p>
+          <h1 class="kc-display kc-rise kc-rise-delay-1 mt-2 text-[clamp(2.4rem,5vw,3.75rem)]">
+            API tokens
+          </h1>
+          <span class="kc-rule" aria-hidden="true" />
+          <p class="kc-rise kc-rise-delay-2 mt-4 max-w-lg text-[var(--color-muted)]">
+            Wire <span class="kc-mono text-sm">KEEL_CLOUD_TOKEN</span> into{" "}
+            <span class="kc-mono text-sm">keel-mcp</span> so the agent can create, preview, and
+            publish.
+          </p>
+        </div>
 
         {plaintext && (
-          <div class="kc-flash kc-flash-warn kc-rise mt-8">
+          <div class="kc-flash kc-flash-warn kc-rise relative z-10 mt-8">
             <p class="font-semibold">Copy this token now — it won’t be shown again.</p>
             {createdName ? <p class="mt-1 opacity-80">{createdName}</p> : null}
             <code class="mt-3 block break-all kc-mono text-xs">{plaintext}</code>
           </div>
         )}
 
-        <form method="post" action="/tokens" class="kc-rise kc-rise-delay-3 mt-8 flex flex-wrap gap-2">
+        <form
+          method="post"
+          action="/tokens"
+          class="kc-rise kc-rise-delay-3 relative z-10 mt-8 flex flex-wrap gap-2"
+        >
           <input class="kc-input max-w-sm flex-1" name="name" placeholder="Token name" />
           <button class="kc-btn kc-btn-primary" type="submit">
             Create token
           </button>
         </form>
 
-        <ul class="kc-list kc-rise kc-rise-delay-3 mt-8">
+        <ul class="kc-list kc-rise kc-rise-delay-3 relative z-10 mt-8">
           {tokens.length === 0 ? (
             <li class="px-5 py-8 text-sm text-[var(--color-muted)]">No tokens yet.</li>
           ) : (
@@ -89,8 +103,10 @@ export default function TokensIndex({
           )}
         </ul>
 
-        <section class="kc-rise kc-rise-delay-4 mt-12 space-y-5">
-          <h2 class="kc-display text-2xl">Open in Cursor</h2>
+        <section class="kc-rise kc-rise-delay-4 relative z-10 mt-12 space-y-5">
+          <div class="kc-section-label">
+            <h2 class="kc-display text-2xl">Open in Cursor</h2>
+          </div>
           <ol class="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[var(--color-muted)]">
             <li>Create a token above and copy it.</li>
             <li>
@@ -100,8 +116,8 @@ export default function TokensIndex({
               Reload MCP so <span class="kc-mono text-xs">keel_cloud_*</span> tools appear.
             </li>
             <li>
-              Create → edit <span class="kc-mono text-xs">storage_path</span> → preview → publish with
-              confirm.
+              Create → edit <span class="kc-mono text-xs">storage_path</span> → preview → publish
+              with confirm.
             </li>
           </ol>
 

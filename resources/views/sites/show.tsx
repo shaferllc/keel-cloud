@@ -93,11 +93,15 @@ export default function SiteShow({
   return (
     <Layout title={site.name}>
       <main class="kc-page">
-        <div class="flex flex-wrap items-start justify-between gap-6">
+        <span class="kc-watermark" aria-hidden="true">
+          {site.slug.slice(0, 2).toUpperCase()}
+        </span>
+        <div class="relative z-10 flex flex-wrap items-start justify-between gap-6">
           <div class="kc-rise min-w-0">
             <p class="kc-kicker">{site.slug}</p>
-            <h1 class="kc-display mt-2 text-4xl md:text-5xl">{site.name}</h1>
-            <p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-[var(--color-muted)]">
+            <h1 class="kc-display mt-2 text-[clamp(2.4rem,5vw,3.75rem)]">{site.name}</h1>
+            <span class="kc-rule" aria-hidden="true" />
+            <p class="mt-4 flex flex-wrap items-center gap-2 text-sm text-[var(--color-muted)]">
               <span class="kc-badge">{site.preset}</span>
               <span class="kc-badge">Keel {site.keel_version}</span>
               <span class={site.status === "live" ? "kc-badge kc-badge-live" : "kc-badge"}>

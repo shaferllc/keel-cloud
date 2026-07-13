@@ -1,0 +1,437 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-ink: #0a1628;
+  --color-ink-soft: #1a2b3f;
+  --color-fog: #d8e0ea;
+  --color-mist: #eef2f7;
+  --color-paper: #f7f9fc;
+  --color-harbor: #0d7c7a;
+  --color-harbor-deep: #0a5c5b;
+  --color-signal: #e85d04;
+  --color-signal-deep: #c44d03;
+  --color-line: #c3cedb;
+  --color-muted: #5c6b7e;
+  --color-ok: #1a7a4c;
+  --color-danger: #b42318;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-mist);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-harbor) 35%, white);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* ——— Atmosphere ——— */
+  .kc-grain {
+    position: relative;
+  }
+
+  .kc-grain::before {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .kc-mesh {
+    background-color: var(--color-mist);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% -10%, color-mix(in oklab, var(--color-harbor) 18%, transparent), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 100% 0%, color-mix(in oklab, var(--color-signal) 12%, transparent), transparent 50%),
+      linear-gradient(165deg, var(--color-paper) 0%, var(--color-mist) 45%, var(--color-fog) 100%);
+  }
+
+  .kc-mesh-ink {
+    background-color: var(--color-ink);
+    background-image:
+      radial-gradient(ellipse 90% 70% at 20% 10%, color-mix(in oklab, var(--color-harbor) 35%, transparent), transparent 55%),
+      radial-gradient(ellipse 60% 50% at 90% 80%, color-mix(in oklab, var(--color-signal) 22%, transparent), transparent 50%),
+      linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-soft) 100%);
+  }
+
+  /* ——— Type ——— */
+  .kc-brand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+
+  .kc-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .kc-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .kc-mono {
+    font-family: var(--font-mono);
+  }
+
+  /* ——— Shell ——— */
+  .kc-shell-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-line) 80%, transparent);
+    background: color-mix(in oklab, var(--color-paper) 82%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .kc-nav-link {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color 0.15s ease;
+  }
+
+  .kc-nav-link:hover {
+    color: var(--color-ink);
+  }
+
+  .kc-page {
+    width: 100%;
+    max-width: 68rem;
+    margin-inline: auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .kc-page-narrow {
+    max-width: 36rem;
+  }
+
+  .kc-page-mid {
+    max-width: 48rem;
+  }
+
+  /* ——— Buttons ——— */
+  .kc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.625rem 1.125rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .kc-btn:active {
+    transform: translateY(1px);
+  }
+
+  .kc-btn-primary {
+    background: var(--color-ink);
+    color: white;
+  }
+
+  .kc-btn-primary:hover {
+    background: var(--color-ink-soft);
+  }
+
+  .kc-btn-signal {
+    background: var(--color-signal);
+    color: white;
+  }
+
+  .kc-btn-signal:hover {
+    background: var(--color-signal-deep);
+  }
+
+  .kc-btn-harbor {
+    background: var(--color-harbor);
+    color: white;
+  }
+
+  .kc-btn-harbor:hover {
+    background: var(--color-harbor-deep);
+  }
+
+  .kc-btn-ghost {
+    border: 1px solid var(--color-line);
+    background: color-mix(in oklab, white 70%, transparent);
+    color: var(--color-ink);
+  }
+
+  .kc-btn-ghost:hover {
+    border-color: var(--color-ink);
+    background: white;
+  }
+
+  .kc-btn-danger {
+    color: var(--color-danger);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 0.875rem;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  /* ——— Forms ——— */
+  .kc-input,
+  .kc-select {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-line);
+    background: white;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .kc-input:focus,
+  .kc-select:focus {
+    outline: none;
+    border-color: var(--color-harbor);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-harbor) 22%, transparent);
+  }
+
+  .kc-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-ink-soft);
+  }
+
+  /* ——— Surfaces (interaction containers only) ——— */
+  .kc-panel {
+    border: 1px solid var(--color-line);
+    border-radius: 0.875rem;
+    background: color-mix(in oklab, white 88%, var(--color-paper));
+  }
+
+  .kc-list {
+    border: 1px solid var(--color-line);
+    border-radius: 0.875rem;
+    background: white;
+    overflow: hidden;
+  }
+
+  .kc-list > li + li {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .kc-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.25rem;
+    padding: 0.15rem 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: color-mix(in oklab, var(--color-fog) 80%, white);
+    color: var(--color-ink-soft);
+  }
+
+  .kc-badge-pro {
+    background: color-mix(in oklab, var(--color-harbor) 18%, white);
+    color: var(--color-harbor-deep);
+  }
+
+  .kc-badge-live {
+    background: color-mix(in oklab, var(--color-ok) 16%, white);
+    color: var(--color-ok);
+  }
+
+  .kc-flash {
+    border-radius: 0.625rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .kc-flash-error {
+    border: 1px solid color-mix(in oklab, var(--color-danger) 30%, white);
+    background: color-mix(in oklab, var(--color-danger) 8%, white);
+    color: var(--color-danger);
+  }
+
+  .kc-flash-ok {
+    border: 1px solid color-mix(in oklab, var(--color-ok) 30%, white);
+    background: color-mix(in oklab, var(--color-ok) 8%, white);
+    color: var(--color-ok);
+  }
+
+  .kc-flash-warn {
+    border: 1px solid color-mix(in oklab, var(--color-signal) 35%, white);
+    background: color-mix(in oklab, var(--color-signal) 10%, white);
+    color: var(--color-signal-deep);
+  }
+
+  .kc-code {
+    border-radius: 0.75rem;
+    background: var(--color-ink);
+    color: #d7e0ea;
+    padding: 1rem 1.125rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.55;
+    overflow-x: auto;
+  }
+
+  /* ——— Motion ——— */
+  @keyframes kc-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes kc-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes kc-drift {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes kc-draw {
+    from {
+      stroke-dashoffset: 420;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .kc-rise {
+    animation: kc-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .kc-rise-delay-1 {
+    animation-delay: 0.08s;
+  }
+  .kc-rise-delay-2 {
+    animation-delay: 0.16s;
+  }
+  .kc-rise-delay-3 {
+    animation-delay: 0.24s;
+  }
+  .kc-rise-delay-4 {
+    animation-delay: 0.32s;
+  }
+
+  .kc-fade {
+    animation: kc-fade 0.9s ease both;
+  }
+
+  .kc-drift {
+    animation: kc-drift 7s ease-in-out infinite;
+  }
+
+  .kc-draw-path {
+    stroke-dasharray: 420;
+    animation: kc-draw 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kc-rise,
+    .kc-fade,
+    .kc-drift,
+    .kc-draw-path {
+      animation: none !important;
+    }
+  }
+
+  .kc-hero-copy {
+    color: color-mix(in oklab, white 78%, transparent);
+  }
+
+  .kc-hero-kicker {
+    color: color-mix(in oklab, white 65%, transparent);
+  }
+
+  .kc-btn-on-ink {
+    border: 1px solid color-mix(in oklab, white 35%, transparent);
+    background: color-mix(in oklab, white 8%, transparent);
+    color: white;
+  }
+
+  .kc-btn-on-ink:hover {
+    background: color-mix(in oklab, white 16%, transparent);
+  }
+
+  /* ——— Hero visual ——— */
+  .kc-hero-visual {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .kc-hero-visual svg {
+    position: absolute;
+    right: -8%;
+    bottom: -12%;
+    width: min(92vw, 920px);
+    height: auto;
+    opacity: 0.92;
+  }
+
+  @media (max-width: 768px) {
+    .kc-hero-visual svg {
+      right: -30%;
+      bottom: -5%;
+      width: 140vw;
+      opacity: 0.55;
+    }
+  }
+}

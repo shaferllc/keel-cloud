@@ -1,0 +1,130 @@
+import Layout from "../layout.js";
+
+export default function BillingIndex({
+  teamName,
+  plan,
+  siteCount,
+  siteLimit,
+  customDomains,
+  priceConfigured,
+  isOwner,
+  subscribed,
+  onGracePeriod,
+  flash,
+  error,
+}: {
+  teamName: string;
+  plan: "free" | "pro";
+  siteCount: number;
+  siteLimit: number | null;
+  customDomains: boolean;
+  priceConfigured: boolean;
+  isOwner: boolean;
+  subscribed: boolean;
+  onGracePeriod: boolean;
+  flash: string | null;
+  error: string | null;
+}) {
+  return (
+    <Layout title="Billing">
+      <main class="kc-page kc-page-mid">
+        <p class="kc-kicker kc-rise">Plan</p>
+        <h1 class="kc-display kc-rise kc-rise-delay-1 mt-2 text-4xl md:text-5xl">Billing</h1>
+        <p class="kc-rise kc-rise-delay-2 mt-3 text-[var(--color-muted)]">
+          Team <span class="font-semibold text-[var(--color-ink)]">{teamName}</span>
+          {" · "}
+          <span class={plan === "pro" ? "kc-badge kc-badge-pro" : "kc-badge"}>
+            {plan === "pro" ? "Pro" : "Free"}
+            {onGracePeriod ? " · canceling" : ""}
+          </span>
+        </p>
+
+        {error ? <p class="kc-flash kc-flash-error mt-6">{error}</p> : null}
+        {flash ? <p class="kc-flash kc-flash-ok mt-6">{flash}</p> : null}
+
+        <section class="mt-10 grid gap-4 sm:grid-cols-2">
+          <div
+            class={`kc-panel kc-rise kc-rise-delay-2 p-6 ${plan === "free" ? "ring-2 ring-[var(--color-ink)] ring-offset-2 ring-offset-[var(--color-mist)]" : ""}`}
+          >
+            <h2 class="kc-display text-2xl">Free</h2>
+            <ul class="mt-5 space-y-2.5 text-sm text-[var(--color-muted)]">
+              <li>1 site</li>
+              <li>Preview + publish on *.sites.keeljs.cloud</li>
+              <li>MCP + API tokens</li>
+              <li>Platform hostnames only</li>
+            </ul>
+            {plan === "free" ? (
+              <p class="mt-6 text-xs font-semibold uppercase tracking-wider text-[var(--color-ink)]">
+                Current plan
+              </p>
+            ) : null}
+          </div>
+
+          <div
+            class={`kc-panel kc-rise kc-rise-delay-3 p-6 ${plan === "pro" ? "ring-2 ring-[var(--color-harbor)] ring-offset-2 ring-offset-[var(--color-mist)]" : ""}`}
+          >
+            <h2 class="kc-display text-2xl text-[var(--color-harbor-deep)]">Pro</h2>
+            <ul class="mt-5 space-y-2.5 text-sm text-[var(--color-muted)]">
+              <li>More sites {siteLimit == null && plan === "pro" ? "(unlimited)" : ""}</li>
+              <li>Custom domains on production</li>
+              <li>Same MCP / preview / publish loop</li>
+            </ul>
+            {plan === "pro" ? (
+              <p class="mt-6 text-xs font-semibold uppercase tracking-wider text-[var(--color-harbor-deep)]">
+                Current plan
+              </p>
+            ) : null}
+          </div>
+        </section>
+
+        <dl class="kc-rise kc-rise-delay-4 mt-8 grid gap-4 border-y border-[var(--color-line)] py-6 sm:grid-cols-3">
+          <div>
+            <dt class="kc-kicker">Sites</dt>
+            <dd class="mt-1 kc-display text-2xl">
+              {siteCount}
+              {siteLimit != null ? (
+                <span class="text-base font-medium text-[var(--color-muted)]"> / {siteLimit}</span>
+              ) : (
+                <span class="text-base font-medium text-[var(--color-muted)]"> · ∞</span>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt class="kc-kicker">Custom domains</dt>
+            <dd class="mt-1 kc-display text-2xl">{customDomains ? "Yes" : "Pro"}</dd>
+          </div>
+          <div>
+            <dt class="kc-kicker">Stripe</dt>
+            <dd class="mt-1 kc-display text-2xl">{priceConfigured ? "Ready" : "Unset"}</dd>
+          </div>
+        </dl>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          {isOwner && plan === "free" && priceConfigured ? (
+            <form method="post" action="/billing/checkout">
+              <button class="kc-btn kc-btn-signal" type="submit">
+                Upgrade to Pro
+              </button>
+            </form>
+          ) : null}
+          {isOwner && subscribed ? (
+            <form method="post" action="/billing/portal">
+              <button class="kc-btn kc-btn-ghost" type="submit">
+                Manage subscription
+              </button>
+            </form>
+          ) : null}
+          {!isOwner ? (
+            <p class="text-sm text-[var(--color-muted)]">Ask the team owner to manage billing.</p>
+          ) : null}
+          {isOwner && !priceConfigured ? (
+            <p class="text-sm text-[var(--color-muted)]">
+              Set <code class="kc-mono rounded bg-white px-1.5 py-0.5 text-xs">STRIPE_PRICE_PRO</code> to
+              enable checkout.
+            </p>
+          ) : null}
+        </div>
+      </main>
+    </Layout>
+  );
+}

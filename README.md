@@ -36,21 +36,50 @@ sqlite3 database.sqlite "INSERT INTO invite_codes (code, max_uses, uses) VALUES 
 ## MCP / API
 
 1. Create a token at `/tokens`
-2. Configure `keel-mcp` with `KEEL_CLOUD_TOKEN` + `KEEL_CLOUD_URL`
-3. Cloud HTTP API under `/api/v1/*` (Bearer token)
+2. Paste the Cursor snippet from that page into `.cursor/mcp.json`
+3. Reload MCP — with `KEEL_CLOUD_TOKEN` set, `keel_cloud_*` tools appear
+4. Cloud HTTP API under `/api/v1/*` (Bearer token)
 
-Cloud MCP tools in the framework package are next (token present → tools appear).
+Typical agent loop: `keel_cloud_create_site` → edit `storage_path` → `keel_cloud_preview` → `keel_cloud_publish` (confirm).
 
 ## Alpha status
 
 | Piece | Status |
 |-------|--------|
 | Invite gate + admin | Done |
-| Sites from presets | Done (metadata) |
-| Secrets vault | Done (encrypt at rest) |
-| Preview/Publish | Stub deploys (CF Worker API next) |
-| Git host (Forgejo/Gitea) | Stub URL |
-| Real Worker + D1 provisioning | Not yet |
-| SQL dump export | Manifest only for now |
+| Sites from presets | Done — copies template to `storage/sites/{slug}` |
+| Local git per site | Done (`file://…/.git`; Forgejo later) |
+| Secrets vault | Done (encrypt at rest; inject via wrangler when CF set) |
+| Preview/Publish | Stub without CF creds; **real wrangler + D1** when `CLOUDFLARE_*` set |
+| Hostname routes | **Workers Custom Domains** after deploy (`preview-{slug}.sites…` / `{slug}.sites…`) |
+| SQL dump export | Done — local / preview D1 / production D1 `.sql` downloads |
+| Cloud MCP tools in `keel-mcp` | Done — token-gated `keel_cloud_*` tools |
+| Stripe Pro | Done — team billing at `/billing`; set `STRIPE_*` + `STRIPE_PRICE_PRO` |
+| Custom domains | Done — Pro-only; CNAME + Workers Custom Domains attach |
 
-See [PRD.md](./PRD.md) for the frozen product decisions.
+### Stripe Pro
+
+1. Create a Stripe Product/Price for Keel Cloud Pro → set `STRIPE_PRICE_PRO=price_…`
+2. Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY`
+3. Webhook endpoint: `POST /billing/webhook/stripe` (subscription + checkout events)
+4. Team owners upgrade at `/billing`; Customer Portal manages cancel/card
+
+Free = `CLOUD_FREE_SITE_LIMIT` (default 1). Pro = `CLOUD_PRO_SITE_LIMIT` (`0` = unlimited) + custom domains.
+
+### Custom domains (Pro)
+
+On a site page: save hostname → CNAME to `{slug}.sites.keeljs.cloud` → **Attach now**. The customer zone must exist on the same Cloudflare account as Keel Cloud. Publish also re-attaches when a custom hostname is set.
+
+### Cloudflare deploy
+
+Set in `.env`:
+
+```
+CLOUDFLARE_ACCOUNT_ID=…
+CLOUDFLARE_API_TOKEN=…   # Workers Scripts Edit + D1 Edit + Workers Domains + Zone DNS Edit
+CLOUDFLARE_SITES_ZONE_ID=…  # optional pin; else looks up CLOUD_SITES_DOMAIN
+```
+
+One-time: add `sites.keeljs.cloud` as a zone on the same Cloudflare account (Custom Domains creates per-hostname DNS — no wildcard required).
+
+Then Preview/Publish will create D1 (for api/app/saas), patch `wrangler.jsonc`, `css:build`, `wrangler deploy`, migrate, inject secrets, and **attach the hostname** to the Worker.

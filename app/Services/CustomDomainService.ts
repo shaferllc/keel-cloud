@@ -23,7 +23,7 @@ export class CustomDomainService {
   constructor(private plans = new TeamPlanService()) {}
 
   platformTarget(site: Site): string {
-    const domain = String(config("cloud.sitesDomain", "sites.keeljs.cloud"));
+    const domain = String(config("cloud.sitesDomain", "keeljs.cloud"));
     return site.prod_hostname ?? `${site.slug}.${domain}`;
   }
 
@@ -54,7 +54,7 @@ export class CustomDomainService {
       throw new CustomDomainError("Enter a valid hostname (e.g. app.example.com).");
     }
 
-    const platform = String(config("cloud.sitesDomain", "sites.keeljs.cloud")).toLowerCase();
+    const platform = String(config("cloud.sitesDomain", "keeljs.cloud")).toLowerCase();
     if (hostname === platform || hostname.endsWith(`.${platform}`)) {
       throw new CustomDomainError("That hostname is reserved for the platform.");
     }

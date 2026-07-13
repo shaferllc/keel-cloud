@@ -7,7 +7,7 @@ export const PRESETS_WITH_D1: Preset[] = ["api", "app", "saas"];
 export const PRESETS_WITH_CSS: Preset[] = ["minimal", "app", "saas"];
 
 export default {
-  sitesDomain: env("CLOUD_SITES_DOMAIN", "sites.keeljs.cloud"),
+  sitesDomain: env("CLOUD_SITES_DOMAIN", "keeljs.cloud"),
   freeSiteLimit: Number(env("CLOUD_FREE_SITE_LIMIT", 1)),
   /** 0 = unlimited */
   proSiteLimit: Number(env("CLOUD_PRO_SITE_LIMIT", 0)),
@@ -34,7 +34,7 @@ export default {
   cloudflareSitesZoneId: env("CLOUDFLARE_SITES_ZONE_ID", ""),
   cloudflareSitesZoneName: env(
     "CLOUDFLARE_SITES_ZONE_NAME",
-    env("CLOUD_SITES_DOMAIN", "sites.keeljs.cloud"),
+    env("CLOUD_SITES_DOMAIN", "keeljs.cloud"),
   ),
   presets: PRESETS,
 };

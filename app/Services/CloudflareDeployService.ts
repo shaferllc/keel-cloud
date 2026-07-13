@@ -159,7 +159,7 @@ export class CloudflareDeployService {
     }
 
     const platformZone = String(
-      config("cloud.cloudflareSitesZoneName", config("cloud.sitesDomain", "sites.keeljs.cloud")),
+      config("cloud.cloudflareSitesZoneName", config("cloud.sitesDomain", "keeljs.cloud")),
     );
 
     const logs: string[] = [];

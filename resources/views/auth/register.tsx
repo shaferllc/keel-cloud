@@ -5,32 +5,26 @@ export default function Register({ error }: { error: string | null }) {
     <Layout title="Register" nav={false} tone="auth">
       <div class="kc-auth-shell">
         <aside class="kc-auth-brand kc-mesh-ink">
-          <div class="kc-orb kc-orb-a" aria-hidden="true" />
-          <div class="kc-orb kc-orb-b" aria-hidden="true" />
-          <span class="kc-watermark kc-watermark-ink" aria-hidden="true">
-            Alpha
-          </span>
           <div class="relative z-10">
             <p class="kc-kicker kc-hero-kicker">private alpha</p>
-            <p class="kc-brand mt-4 text-[clamp(3rem,5vw,4.5rem)]">
+            <p class="kc-display mt-4 text-[clamp(2.8rem,4.5vw,4rem)] text-[#eaf6fa]">
               Join the
               <br />
-              harbor.
+              <em class="text-[var(--color-cyan)]">harbor</em>.
             </p>
-            <span class="kc-rule kc-rule-wide" aria-hidden="true" />
-            <p class="kc-hero-copy mt-6 max-w-sm text-base leading-relaxed">
+            <span class="kc-rule mt-6 !bg-[var(--color-cyan)]" aria-hidden="true" />
+            <p class="mt-6 max-w-sm text-base leading-relaxed text-[#bcdae4]">
               Invite code or allowlisted email. Build any Keel preset under the platform.
             </p>
           </div>
         </aside>
 
-        <main class="kc-auth-form">
-          <a href="/" class="kc-brand text-3xl text-[var(--color-ink)] md:hidden">
-            Keel<span class="kc-slash" aria-hidden="true" />
-            <span class="text-[var(--color-harbor)]">Cloud</span>
+        <main class="kc-auth-form relative z-10">
+          <a href="/" class="kc-brand text-[1.75rem] text-[var(--color-ink)] md:hidden">
+            Keel<span class="kc-brand-ver">Cloud</span>
           </a>
           <h1 class="kc-display kc-rise mt-2 text-4xl md:mt-0">Join the alpha</h1>
-          <p class="kc-rise kc-rise-delay-1 mt-2 text-[var(--color-muted)]">
+          <p class="kc-rise kc-rise-delay-1 mt-2 text-[var(--color-ink-soft)]">
             Invite code or allowlisted email required.
           </p>
 
@@ -57,9 +51,9 @@ export default function Register({ error }: { error: string | null }) {
             </label>
             <label class="kc-label">
               Invite code
-              <input class="kc-input" name="invite_code" placeholder="Optional if allowlisted" />
+              <input class="kc-input kc-mono" name="invite_code" placeholder="Optional if allowlisted" />
             </label>
-            <button class="kc-btn kc-btn-signal mt-2" type="submit">
+            <button class="kc-btn kc-btn-primary mt-2" type="submit">
               Create account
             </button>
           </form>
@@ -67,7 +61,7 @@ export default function Register({ error }: { error: string | null }) {
           <p class="kc-rise kc-rise-delay-3 mt-8 text-sm text-[var(--color-muted)]">
             Already have an account?{" "}
             <a
-              class="font-semibold text-[var(--color-harbor-deep)] underline underline-offset-4"
+              class="font-semibold text-[var(--color-signal-deep)] underline decoration-[var(--color-line)] underline-offset-4"
               href="/login"
             >
               Log in

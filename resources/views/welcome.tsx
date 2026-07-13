@@ -1,88 +1,70 @@
 import Layout from "./layout.js";
 
-function KeelMark() {
+function HullFig() {
   return (
-    <svg viewBox="0 0 980 700" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="kc-tide">
-      <defs>
-        <linearGradient id="hull" x1="80" y1="60" x2="860" y2="620" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#0b8f8a" stop-opacity="0.7" />
-          <stop offset="0.45" stop-color="#ff4d1a" stop-opacity="0.4" />
-          <stop offset="1" stop-color="#cfd8e4" stop-opacity="0.15" />
-        </linearGradient>
-        <linearGradient id="wake" x1="140" y1="480" x2="940" y2="560" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#7fd4d0" stop-opacity="0" />
-          <stop offset="0.35" stop-color="#7fd4d0" stop-opacity="0.55" />
-          <stop offset="1" stop-color="#7fd4d0" stop-opacity="0" />
-        </linearGradient>
-        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="2" />
-        </filter>
-      </defs>
-
-      <circle cx="700" cy="280" r="180" stroke="#9fd9d7" stroke-opacity="0.12" stroke-width="1" fill="none" />
-      <circle cx="700" cy="280" r="260" stroke="#9fd9d7" stroke-opacity="0.08" stroke-width="1" fill="none" />
-      <circle cx="700" cy="280" r="340" stroke="#ff4d1a" stroke-opacity="0.06" stroke-width="1" fill="none" />
-
-      <g opacity="0.2" stroke="#d8e0ea" stroke-width="1">
-        <line x1="20" y1="90" x2="940" y2="140" />
-        <line x1="20" y1="150" x2="940" y2="190" />
-        <line x1="20" y1="210" x2="940" y2="240" />
-        <line x1="20" y1="270" x2="940" y2="290" />
-        <line x1="20" y1="330" x2="940" y2="340" />
-        <line x1="20" y1="390" x2="940" y2="390" />
-        <line x1="20" y1="450" x2="940" y2="440" />
-        <line x1="80" y1="40" x2="160" y2="660" />
-        <line x1="200" y1="40" x2="260" y2="660" />
-        <line x1="320" y1="40" x2="360" y2="660" />
-        <line x1="440" y1="40" x2="460" y2="660" />
-        <line x1="560" y1="40" x2="560" y2="660" />
-        <line x1="680" y1="40" x2="660" y2="660" />
-        <line x1="800" y1="40" x2="760" y2="660" />
-      </g>
-
-      <path
-        d="M60 520 C 280 450, 420 560, 600 490 C 740 440, 840 520, 960 480"
-        stroke="url(#wake)"
-        stroke-width="56"
-        stroke-linecap="round"
-        filter="url(#soft)"
-        class="kc-draw-path"
-      />
-
-      <path
-        d="M120 240 L 540 110 L 840 280 L 740 460 L 280 540 L 140 380 Z"
-        fill="url(#hull)"
-        stroke="#9fd9d7"
-        stroke-width="2.5"
-        class="kc-drift"
-      />
-      <path
-        d="M290 270 L 640 200 L 710 340 L 360 410 Z"
-        fill="#07111c"
-        fill-opacity="0.5"
-        stroke="#eef2f7"
-        stroke-opacity="0.4"
-        stroke-width="1.5"
-      />
-      <path
-        d="M450 140 L 485 70 L 505 270"
-        stroke="#ff4d1a"
-        stroke-width="4"
-        stroke-linecap="round"
-        class="kc-draw-path"
-      />
-      <circle cx="485" cy="64" r="9" fill="#ff4d1a" />
-      <text
-        x="700"
-        y="620"
-        fill="#cfd8e4"
-        fill-opacity="0.35"
-        font-family="IBM Plex Mono, monospace"
-        font-size="14"
-        letter-spacing="4"
-      >
-        PREVIEW → PUBLISH
+    <svg viewBox="0 0 360 384" width="100%" role="img" aria-label="Cloud control-plane schematic">
+      <text x="24" y="26" class="lbl">
+        FIG. 01
       </text>
+      <text x="336" y="26" class="lbl" text-anchor="end">
+        SCALE 1:1
+      </text>
+
+      <line class="thin" x1="56" y1="70" x2="150" y2="70" />
+      <line class="thin" x1="210" y1="70" x2="304" y2="70" />
+      <line class="thin" x1="56" y1="64" x2="56" y2="88" />
+      <line class="thin" x1="304" y1="64" x2="304" y2="88" />
+      <text x="180" y="74" class="lbl" text-anchor="middle">
+        FLEET
+      </text>
+
+      <line class="stroke" x1="56" y1="96" x2="304" y2="96" />
+      <path class="stroke" d="M56,96 C58,210 108,302 180,316" />
+      <path class="stroke" d="M304,96 C302,210 252,302 180,316" />
+      <path class="thin" d="M70,98 C74,206 118,290 180,302" />
+      <path class="thin" d="M290,98 C286,206 242,290 180,302" />
+
+      <path class="thin" d="M106,118 C118,205 150,268 180,280" />
+      <path class="thin" d="M254,118 C242,205 210,268 180,280" />
+
+      <line class="wl" x1="30" y1="150" x2="330" y2="150" />
+      <text x="34" y="145" class="lbl">
+        WL
+      </text>
+
+      <rect
+        x="118"
+        y="168"
+        width="124"
+        height="72"
+        fill="none"
+        stroke="var(--color-harbor)"
+        stroke-dasharray="4 3"
+        stroke-width="1.25"
+      />
+      <text x="180" y="200" class="lbl" text-anchor="middle" fill="var(--color-harbor-deep)">
+        CONTROL
+      </text>
+      <text x="180" y="214" class="lbl" text-anchor="middle" fill="var(--color-harbor-deep)">
+        PLANE
+      </text>
+
+      <line class="acc" x1="180" y1="302" x2="180" y2="308" />
+      <path class="accf" d="M173,308 L173,346 Q180,358 187,346 L187,308 Z" />
+
+      <line class="thin" x1="316" y1="150" x2="328" y2="150" />
+      <line class="thin" x1="316" y1="352" x2="328" y2="352" />
+      <line class="thin" x1="322" y1="150" x2="322" y2="352" />
+      <text x="322" y="250" class="lbl" text-anchor="middle" transform="rotate(90 322 250)">
+        DRAFT
+      </text>
+
+      <line class="acc" x1="188" y1="332" x2="228" y2="332" />
+      <text x="232" y="335" class="lblk">
+        CLOUD · α
+      </text>
+
+      <path class="thin" d="M18,26 v-8 h8 M334,18 h8 v8 M18,358 v8 h8 M334,366 h8 v-8" />
     </svg>
   );
 }
@@ -90,49 +72,129 @@ function KeelMark() {
 export default function Welcome({ signedIn }: { signedIn: boolean }) {
   return (
     <Layout title="Hosted Keel" nav={false} tone="marketing">
-      <main class="relative isolate min-h-screen overflow-hidden">
-        <div class="kc-orb kc-orb-a" aria-hidden="true" />
-        <div class="kc-orb kc-orb-b" aria-hidden="true" />
-        <div class="kc-hero-chart" aria-hidden="true" />
-        <div class="kc-horizon" aria-hidden="true" />
-        <div class="kc-hero-visual" aria-hidden="true">
-          <KeelMark />
-        </div>
-
-        <a href="/" class="kc-hero-mark kc-brand kc-fade text-2xl text-white">
-          Keel<span class="kc-slash" aria-hidden="true" />
-          <span class="text-[var(--color-harbor)]">Cloud</span>
-        </a>
-
-        <p class="kc-hero-meta kc-fade">α · private · byok</p>
-
-        <div class="relative z-10 mx-auto flex min-h-screen max-w-[70rem] flex-col justify-end px-6 pb-16 pt-24 md:justify-center md:pb-28 md:pt-16">
-          <p class="kc-kicker kc-hero-kicker kc-rise">keeljs.cloud · private alpha</p>
-          <h1 class="kc-brand kc-rise kc-rise-delay-1 mt-4 max-w-[10ch] text-[clamp(4rem,13vw,9rem)] text-white">
-            Keel Cloud
-          </h1>
-          <span class="kc-rule kc-rule-wide" aria-hidden="true" />
-          <p class="kc-rise kc-rise-delay-2 kc-hero-copy mt-6 max-w-md text-lg leading-relaxed md:text-xl md:leading-relaxed">
-            Scaffold any Keel preset, shape it with MCP, preview freely, publish when you mean it.
-          </p>
-
-          <div class="kc-rise kc-rise-delay-3 mt-10 flex flex-wrap gap-3">
+      <header class="kc-hero-bar relative z-10">
+        <div class="row">
+          <a href="/" class="kc-brand flex items-baseline text-[1.5rem] text-[var(--color-ink)]">
+            Keel
+            <span class="kc-brand-ver">Cloud · α</span>
+          </a>
+          <nav>
+            <a href="https://keeljs.com">Framework</a>
+            <a href="https://keeljs.com/docs">Docs</a>
             {signedIn ? (
-              <a class="kc-btn kc-btn-signal" href="/dashboard">
-                Open dashboard
-              </a>
+              <a href="/dashboard">Dashboard</a>
             ) : (
               <>
-                <a class="kc-btn kc-btn-signal" href="/register">
-                  Join with invite
-                </a>
-                <a class="kc-btn kc-btn-on-ink" href="/login">
-                  Log in
+                <a href="/login">Log in</a>
+                <a
+                  class="border border-[var(--color-ink)] px-3 py-1.5 text-[var(--color-ink)] hover:bg-[var(--color-ink)] hover:text-[var(--color-mist)]"
+                  href="/register"
+                >
+                  Join ↗
                 </a>
               </>
             )}
-          </div>
+          </nav>
         </div>
+      </header>
+
+      <main class="relative z-10">
+        <section class="kc-hero">
+          <div class="kc-rise">
+            <span class="kc-kicker">Hosted control plane for Keel</span>
+            <h1>
+              Every site
+              <br />
+              needs a <em>harbor</em>.
+            </h1>
+            <p class="kc-hero-lead">
+              Scaffold any Keel preset, shape it with MCP, preview freely, publish when you mean it —
+              under the platform, exportable anytime.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              {signedIn ? (
+                <a class="kc-btn kc-btn-primary" href="/dashboard">
+                  Open dashboard
+                </a>
+              ) : (
+                <>
+                  <a class="kc-btn kc-btn-primary" href="/register">
+                    Join with invite
+                  </a>
+                  <a class="kc-btn kc-btn-ghost" href="/login">
+                    Log in
+                  </a>
+                </>
+              )}
+            </div>
+            <div class="kc-install">
+              <code>
+                <span class="sig">$</span> keel-mcp · KEEL_CLOUD_TOKEN
+              </code>
+            </div>
+          </div>
+
+          <figure class="kc-figure kc-rise kc-rise-delay-1">
+            <HullFig />
+            <figcaption>Hull cross-section · control plane · sites on the beam</figcaption>
+          </figure>
+        </section>
+
+        <section class="border-t border-[var(--color-line)]">
+          <div class="mx-auto grid max-w-[74rem] gap-10 px-8 py-16 md:grid-cols-[1fr_1.2fr]">
+            <div>
+              <span class="kc-kicker">Ship loop</span>
+              <h2 class="kc-display mt-3 text-[clamp(2rem,4vw,3rem)]">
+                Preview freely.
+                <br />
+                Publish with intent.
+              </h2>
+            </div>
+            <ol class="border-t border-[var(--color-ink)]">
+              {[
+                ["01", "CREATE", "Pick a preset — minimal, api, app, or saas."],
+                ["02", "SHAPE", "Edit via keel-mcp with your own IDE keys."],
+                ["03", "PREVIEW", "Deploy to an isolated Worker + D1."],
+                ["04", "PUBLISH", "Confirm, then ship production."],
+                ["05", "EXPORT", "Take the real project — git + SQL — anytime."],
+              ].map(([n, t, d]) => (
+                <li class="grid grid-cols-[3.5rem_1fr] gap-4 border-b border-[var(--color-line)] py-4 md:grid-cols-[3.5rem_8rem_1fr]">
+                  <span class="kc-mono text-sm text-[var(--color-signal)]">{n}</span>
+                  <span class="kc-mono text-sm font-medium uppercase tracking-wide">{t}</span>
+                  <span class="text-[var(--color-ink-soft)] md:col-start-3">{d}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section class="kc-mesh-ink relative border-t border-[var(--color-navy)]">
+          <div class="relative z-10 mx-auto grid max-w-[74rem] gap-10 px-8 py-16 md:grid-cols-2 md:items-center">
+            <div>
+              <span class="kc-kicker kc-hero-kicker">Platform</span>
+              <h2 class="kc-display mt-3 text-[clamp(2rem,4vw,3rem)] text-[#eaf6fa]">
+                Same Keel. Hosted hull.
+              </h2>
+              <p class="mt-4 max-w-md text-[#bcdae4]">
+                Personal accounts by default. Teams when you share. Free for one site; Pro for more
+                berths and custom domains.
+              </p>
+            </div>
+            <ul class="kc-mono space-y-0 text-sm text-[#bcdae4]">
+              {[
+                ["α", "Private invite + allowlist"],
+                ["MCP", "First-class agent tools"],
+                ["BYOK", "Your IDE, your keys"],
+                ["D1", "Preview + prod isolation"],
+              ].map(([k, v]) => (
+                <li class="flex gap-4 border-b border-[color-mix(in_oklab,var(--color-cyan)_18%,transparent)] py-3">
+                  <b class="w-12 text-[var(--color-cyan)]">{k}</b>
+                  <span>{v}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       </main>
     </Layout>
   );

@@ -8,7 +8,7 @@ Hosted control plane for Keel sites: invite-only alpha → preset → git → MC
 |------|------|
 | `keeljs.com` | Framework marketing + docs |
 | `app.keeljs.cloud` | This control plane |
-| `*.sites.keeljs.cloud` | Customer sites |
+| `preview-*.keeljs.cloud` / `*.keeljs.cloud` | Customer preview / prod sites |
 | `keeljs.cloud` | SaaS landing / redirect |
 
 ## Local
@@ -68,7 +68,7 @@ Free = `CLOUD_FREE_SITE_LIMIT` (default 1). Pro = `CLOUD_PRO_SITE_LIMIT` (`0` = 
 
 ### Custom domains (Pro)
 
-On a site page: save hostname → CNAME to `{slug}.sites.keeljs.cloud` → **Attach now**. The customer zone must exist on the same Cloudflare account as Keel Cloud. Publish also re-attaches when a custom hostname is set.
+On a site page: save hostname → CNAME to `{slug}.keeljs.cloud` → **Attach now**. The customer zone must exist on the same Cloudflare account as Keel Cloud. Publish also re-attaches when a custom hostname is set.
 
 ### Cloudflare deploy
 
@@ -80,6 +80,6 @@ CLOUDFLARE_API_TOKEN=…   # Workers Scripts Edit + D1 Edit + Workers Domains + 
 CLOUDFLARE_SITES_ZONE_ID=…  # optional pin; else looks up CLOUD_SITES_DOMAIN
 ```
 
-One-time: add `sites.keeljs.cloud` as a zone on the same Cloudflare account (Custom Domains creates per-hostname DNS — no wildcard required).
+One-time: ensure `keeljs.cloud` is a zone on the same Cloudflare account (Workers Custom Domains creates per-hostname DNS — Universal SSL covers `*.keeljs.cloud`).
 
 Then Preview/Publish will create D1 (for api/app/saas), patch `wrangler.jsonc`, `css:build`, `wrangler deploy`, migrate, inject secrets, and **attach the hostname** to the Worker.

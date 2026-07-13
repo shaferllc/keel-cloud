@@ -11,7 +11,7 @@
 
 - `keel-cloud` is the hosted control plane (Keel `saas` preset) for Keel Cloud; sibling repos include `keel`, `keel-site`, `keel-app`.
 - Keel is a TypeScript framework for Node.js and Cloudflare Workers (`@shaferllc/keel`, `create-keeljs`) with presets: `minimal`, `api`, `app`, `saas`.
-- Domains: `keeljs.com` = framework docs; `app.keeljs.cloud` = control plane; `*.sites.keeljs.cloud` = customer sites via Workers Custom Domains (`preview-{slug}` / `{slug}`).
+- Domains: `keeljs.com` = framework docs; `app.keeljs.cloud` = control plane; customer sites on `preview-{slug}.keeljs.cloud` / `{slug}.keeljs.cloud` via Workers Custom Domains.
 - Site isolation: two Workers + two D1s per site (`kc-preview-{slug}` / `kc-{slug}`); free tier = 1 site.
 - Start flow: pick a Keel preset, customize via MCP; pin Keel version at create.
 - Ship loop: preview freely; publish requires confirm; Owner/Admin publish when teams share.

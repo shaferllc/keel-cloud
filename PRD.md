@@ -11,7 +11,7 @@ Private-alpha control plane for hosting Keel apps.
 - **1 Worker + 1 D1 per environment** (preview + prod = 2 Workers / 2 D1s per site)
 - Control plane: Keel **`saas`** preset (this repo)
 - Hosting: **your Cloudflare account**
-- URLs: `app.keeljs.cloud` + `*.sites.keeljs.cloud`
+- URLs: `app.keeljs.cloud` + `preview-*.keeljs.cloud` / `*.keeljs.cloud`
 - Free: 1 site, all presets, no custom domain
 - Pro via **Stripe** (team is the customer; price via `STRIPE_PRICE_PRO`)
 - Custom domains: Pro unlock → CNAME + Workers Custom Domains attach

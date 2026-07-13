@@ -11,6 +11,23 @@ import { CloudflareDeployService } from "./CloudflareDeployService.js";
 import { TeamPlanService } from "./TeamPlanService.js";
 import { CustomDomainService } from "./CustomDomainService.js";
 
+/** Hostnames land on *.keeljs.cloud — keep platform labels free. */
+const RESERVED_SITE_SLUGS = new Set([
+  "app",
+  "www",
+  "api",
+  "mail",
+  "sites",
+  "preview",
+  "admin",
+  "status",
+  "docs",
+  "mcp",
+  "cdn",
+  "static",
+  "assets",
+]);
+
 export class SiteLimitError extends Error {
   constructor(message: string) {
     super(message);
@@ -49,10 +66,16 @@ export class SiteService {
 
   async uniqueSlug(base: string): Promise<string> {
     let slug = slugify(base);
+    if (!slug || RESERVED_SITE_SLUGS.has(slug)) {
+      slug = `site-${slug || "app"}`;
+    }
     let n = 0;
-    while (await Site.withoutGlobalScopes().where("slug", slug).first()) {
+    while (
+      RESERVED_SITE_SLUGS.has(slug) ||
+      (await Site.withoutGlobalScopes().where("slug", slug).first())
+    ) {
       n += 1;
-      slug = `${slugify(base)}-${n}`;
+      slug = `${slugify(base) || "site"}-${n}`;
     }
     return slug;
   }
@@ -66,7 +89,7 @@ export class SiteService {
     }
 
     const slug = await this.uniqueSlug(input.name);
-    const domain = String(config("cloud.sitesDomain", "sites.keeljs.cloud"));
+    const domain = String(config("cloud.sitesDomain", "keeljs.cloud"));
     const keelVersion = String(config("cloud.keelVersion", "0.83.1"));
     const previewHostname = `preview-${slug}.${domain}`;
 

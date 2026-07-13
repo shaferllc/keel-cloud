@@ -5,24 +5,19 @@ export default function Forgot({ sent }: { sent: boolean }) {
     <Layout title="Reset your password" nav={false} tone="auth">
       <div class="kc-auth-shell">
         <aside class="kc-auth-brand kc-mesh-ink">
-          <div class="kc-orb kc-orb-a" aria-hidden="true" />
-          <span class="kc-watermark kc-watermark-ink" aria-hidden="true">
-            Reset
-          </span>
           <div class="relative z-10">
-            <p class="kc-kicker kc-hero-kicker">keeljs.cloud</p>
-            <p class="kc-brand mt-4 text-[clamp(2.5rem,4vw,3.5rem)]">
+            <p class="kc-kicker kc-hero-kicker">recovery</p>
+            <p class="kc-display mt-4 text-[clamp(2.5rem,4vw,3.5rem)] text-[#eaf6fa]">
               Reset
               <br />
-              course.
+              <em class="text-[var(--color-cyan)]">course</em>.
             </p>
-            <span class="kc-rule kc-rule-wide" aria-hidden="true" />
+            <span class="kc-rule mt-6 !bg-[var(--color-cyan)]" aria-hidden="true" />
           </div>
         </aside>
-        <main class="kc-auth-form">
-          <a href="/" class="kc-brand text-3xl text-[var(--color-ink)] md:hidden">
-            Keel<span class="kc-slash" aria-hidden="true" />
-            <span class="text-[var(--color-harbor)]">Cloud</span>
+        <main class="kc-auth-form relative z-10">
+          <a href="/" class="kc-brand text-[1.75rem] text-[var(--color-ink)] md:hidden">
+            Keel<span class="kc-brand-ver">Cloud</span>
           </a>
           <h1 class="kc-display mt-2 text-4xl md:mt-0">Reset password</h1>
 

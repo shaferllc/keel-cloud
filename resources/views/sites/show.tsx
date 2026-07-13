@@ -36,6 +36,12 @@ type DnsHint = {
   note: string;
 };
 
+function hostBadge(status: string | null) {
+  if (status === "ready") return "kc-badge kc-badge-ready";
+  if (status === "pending") return "kc-badge kc-badge-preview";
+  return "kc-badge";
+}
+
 function HostRow({
   label,
   hostname,
@@ -48,11 +54,11 @@ function HostRow({
   return (
     <div>
       <dt class="kc-kicker !text-[0.65rem]">{label}</dt>
-      <dd class="mt-1 text-sm">
+      <dd class="mt-1.5 text-sm">
         {hostname ? (
           status === "ready" ? (
             <a
-              class="font-medium text-[var(--color-harbor-deep)] underline underline-offset-2"
+              class="font-semibold text-[var(--color-harbor-deep)] underline underline-offset-2"
               href={`https://${hostname}`}
               target="_blank"
               rel="noreferrer"
@@ -65,10 +71,16 @@ function HostRow({
         ) : (
           <span class="text-[var(--color-muted)]">—</span>
         )}{" "}
-        <span class="kc-badge ml-1">{status ?? "unset"}</span>
+        <span class={`${hostBadge(status)} ml-1`}>{status ?? "unset"}</span>
       </dd>
     </div>
   );
+}
+
+function deployBadge(environment: string, status: string) {
+  if (status === "failed") return "kc-badge";
+  if (environment === "production") return "kc-badge kc-badge-live";
+  return "kc-badge kc-badge-preview";
 }
 
 export default function SiteShow({
@@ -92,14 +104,20 @@ export default function SiteShow({
 }) {
   return (
     <Layout title={site.name}>
-      <main class="kc-page">
+      <main class="kc-page kc-corners">
+        <div class="kc-page-feet" aria-hidden="true">
+          <span />
+          <span />
+        </div>
+
         <span class="kc-watermark" aria-hidden="true">
           {site.slug.slice(0, 2).toUpperCase()}
         </span>
+
         <div class="relative z-10 flex flex-wrap items-start justify-between gap-6">
           <div class="kc-rise min-w-0">
             <p class="kc-kicker">{site.slug}</p>
-            <h1 class="kc-display mt-2 text-[clamp(2.4rem,5vw,3.75rem)]">{site.name}</h1>
+            <h1 class="kc-display mt-3 text-[clamp(2.4rem,5vw,3.75rem)]">{site.name}</h1>
             <span class="kc-rule" aria-hidden="true" />
             <p class="mt-4 flex flex-wrap items-center gap-2 text-sm text-[var(--color-muted)]">
               <span class="kc-badge">{site.preset}</span>
@@ -125,13 +143,15 @@ export default function SiteShow({
           </div>
         </div>
 
-        {error ? <p class="kc-flash kc-flash-error mt-6">{error}</p> : null}
-        {flash ? <p class="kc-flash kc-flash-ok mt-6">{flash}</p> : null}
+        {error ? <p class="kc-flash kc-flash-error relative z-10 mt-6">{error}</p> : null}
+        {flash ? <p class="kc-flash kc-flash-ok relative z-10 mt-6">{flash}</p> : null}
 
-        <section class="mt-10 grid gap-6 lg:grid-cols-2">
+        <section class="relative z-10 mt-10 grid gap-6 lg:grid-cols-2">
           <div class="kc-panel kc-rise kc-rise-delay-2 p-6">
-            <h2 class="kc-display text-xl">URLs</h2>
-            <dl class="mt-5 space-y-4">
+            <div class="kc-section-label">
+              <h2 class="kc-display text-xl">URLs</h2>
+            </div>
+            <dl class="mt-2 space-y-4">
               <HostRow
                 label="Preview"
                 hostname={site.preview_hostname}
@@ -163,7 +183,10 @@ export default function SiteShow({
               </div>
             </dl>
             <div class="mt-6 flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--color-line)] pt-4 text-sm">
-              <a class="font-medium text-[var(--color-harbor-deep)] underline underline-offset-2" href={`/sites/${site.id}/export`}>
+              <a
+                class="font-semibold text-[var(--color-harbor-deep)] underline underline-offset-2"
+                href={`/sites/${site.id}/export`}
+              >
                 Export manifest
               </a>
               <a class="underline underline-offset-2" href={`/sites/${site.id}/export/sql?env=local`}>
@@ -172,27 +195,42 @@ export default function SiteShow({
               <a class="underline underline-offset-2" href={`/sites/${site.id}/export/sql?env=preview`}>
                 SQL preview
               </a>
-              <a class="underline underline-offset-2" href={`/sites/${site.id}/export/sql?env=production`}>
+              <a
+                class="underline underline-offset-2"
+                href={`/sites/${site.id}/export/sql?env=production`}
+              >
                 SQL prod
               </a>
             </div>
           </div>
 
           <div class="kc-panel kc-rise kc-rise-delay-3 p-6">
-            <h2 class="kc-display text-xl">Secrets</h2>
-            <p class="mt-1 text-sm text-[var(--color-muted)]">Encrypted at rest. Never in git or this UI.</p>
-            <ul class="mt-4 space-y-1 text-sm">
+            <div class="kc-section-label">
+              <h2 class="kc-display text-xl">Secrets</h2>
+            </div>
+            <p class="text-sm text-[var(--color-muted)]">
+              Encrypted at rest. Never in git or this UI.
+            </p>
+            <ul class="mt-4 space-y-1.5 text-sm">
               {secretKeys.length === 0 ? (
                 <li class="text-[var(--color-muted)]">None yet.</li>
               ) : (
                 secretKeys.map((k) => (
-                  <li class="kc-mono text-xs">{k}</li>
+                  <li class="kc-mono text-xs before:mr-2 before:text-[var(--color-harbor)] before:content-['▸']">
+                    {k}
+                  </li>
                 ))
               )}
             </ul>
             <form method="post" action={`/sites/${site.id}/secrets`} class="mt-5 flex flex-col gap-3">
-              <input class="kc-input kc-mono" name="key" placeholder="KEY" required />
-              <input class="kc-input" name="value" type="password" placeholder="Value" required />
+              <label class="kc-label">
+                Key
+                <input class="kc-input kc-mono" name="key" placeholder="KEY" required />
+              </label>
+              <label class="kc-label">
+                Value
+                <input class="kc-input" name="value" type="password" placeholder="Value" required />
+              </label>
               <button class="kc-btn kc-btn-ghost self-start" type="submit">
                 Save secret
               </button>
@@ -200,15 +238,21 @@ export default function SiteShow({
           </div>
         </section>
 
-        <section class="kc-panel kc-rise kc-rise-delay-4 mt-6 p-6">
-          <h2 class="kc-display text-xl">Custom domain</h2>
+        <section class="kc-panel kc-panel-signal kc-rise kc-rise-delay-4 relative z-10 mt-6 p-6">
+          <div class="kc-section-label">
+            <h2 class="kc-display text-xl">Custom domain</h2>
+          </div>
           {canCustomDomain ? (
             <>
-              <p class="mt-2 max-w-2xl text-sm text-[var(--color-muted)]">
-                Production only. CNAME to the platform hostname, then attach — the zone must live on the
-                Keel Cloud Cloudflare account.
+              <p class="max-w-2xl text-sm text-[var(--color-muted)]">
+                Production only. CNAME to the platform hostname, then attach — the zone must live on
+                the Keel Cloud Cloudflare account.
               </p>
-              <form method="post" action={`/sites/${site.id}/custom-domain`} class="mt-5 flex flex-wrap gap-2">
+              <form
+                method="post"
+                action={`/sites/${site.id}/custom-domain`}
+                class="mt-5 flex flex-wrap gap-2"
+              >
                 <input
                   class="kc-input max-w-md flex-1 kc-mono"
                   name="hostname"
@@ -221,7 +265,7 @@ export default function SiteShow({
                 </button>
               </form>
               {dns ? (
-                <div class="mt-5 rounded-lg bg-[var(--color-mist)] p-4">
+                <div class="kc-well mt-5">
                   <p class="kc-kicker">DNS</p>
                   <p class="mt-2 kc-mono text-xs md:text-sm">
                     {dns.type} {dns.name} → {dns.target}
@@ -243,9 +287,12 @@ export default function SiteShow({
               ) : null}
             </>
           ) : (
-            <p class="mt-2 text-sm text-[var(--color-muted)]">
+            <p class="text-sm text-[var(--color-muted)]">
               Custom domains unlock on Pro.{" "}
-              <a class="font-medium text-[var(--color-harbor-deep)] underline underline-offset-2" href="/billing">
+              <a
+                class="font-semibold text-[var(--color-harbor-deep)] underline underline-offset-2"
+                href="/billing"
+              >
                 Upgrade
               </a>
               .
@@ -253,25 +300,26 @@ export default function SiteShow({
           )}
         </section>
 
-        <section class="mt-10">
-          <h2 class="kc-display text-xl">Recent deploys</h2>
-          <ul class="kc-list mt-4">
+        <section class="relative z-10 mt-10">
+          <div class="kc-section-label">
+            <h2 class="kc-display text-xl">Recent deploys</h2>
+          </div>
+          <ul class="kc-list mt-2">
             {deploys.length === 0 ? (
               <li class="px-5 py-8 text-sm text-[var(--color-muted)]">No deploys yet.</li>
             ) : (
               deploys.map((d) => (
                 <li class="px-5 py-4">
                   <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span class="font-semibold">
-                      {d.environment} · {d.status}
+                    <span class="flex flex-wrap items-center gap-2 font-semibold">
+                      <span class={deployBadge(d.environment, d.status)}>
+                        {d.environment}
+                      </span>
+                      {d.status}
                     </span>
                     <span class="kc-mono text-xs text-[var(--color-muted)]">{d.commit_sha}</span>
                   </div>
-                  {d.logs ? (
-                    <pre class="mt-3 max-h-48 overflow-auto rounded-lg bg-[var(--color-ink)] p-3 kc-mono text-[0.7rem] leading-relaxed text-[#c5d0dc]">
-                      {d.logs}
-                    </pre>
-                  ) : null}
+                  {d.logs ? <pre class="kc-code kc-code-scroll mt-3">{d.logs}</pre> : null}
                   {d.error ? <p class="mt-2 text-sm text-[var(--color-danger)]">{d.error}</p> : null}
                 </li>
               ))
@@ -279,11 +327,17 @@ export default function SiteShow({
           </ul>
         </section>
 
-        <form method="post" action={`/sites/${site.id}/delete`} class="mt-12">
-          <button class="kc-btn-danger" type="submit">
-            Soft-delete site
-          </button>
-        </form>
+        <div class="relative z-10 mt-12 flex flex-wrap items-end justify-between gap-4">
+          <form method="post" action={`/sites/${site.id}/delete`}>
+            <button class="kc-btn-danger" type="submit">
+              Soft-delete site
+            </button>
+          </form>
+          <p class="kc-meta-bar !mt-0 !border-0 !pt-0">
+            <span>preview freely</span>
+            <span>publish with confirm</span>
+          </p>
+        </div>
       </main>
     </Layout>
   );

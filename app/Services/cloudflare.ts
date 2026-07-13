@@ -9,7 +9,7 @@ import {
 export function cloudCredentials(): CloudflareCredentials {
   const pinnedZoneId = String(config("cloud.cloudflareSitesZoneId", ""));
   const pinnedZoneName = String(
-    config("cloud.cloudflareSitesZoneName", config("cloud.sitesDomain", "sites.keeljs.cloud")),
+    config("cloud.cloudflareSitesZoneName", config("cloud.sitesDomain", "keeljs.cloud")),
   );
   return {
     accountId: String(config("cloud.cloudflareAccountId", "")),

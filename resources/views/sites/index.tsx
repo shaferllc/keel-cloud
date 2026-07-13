@@ -21,7 +21,12 @@ export default function SitesIndex({
 }) {
   return (
     <Layout title="Sites">
-      <main class="kc-page">
+      <main class="kc-page kc-corners">
+        <div class="kc-page-feet" aria-hidden="true">
+          <span />
+          <span />
+        </div>
+
         <span class="kc-watermark" aria-hidden="true">
           Fleet
         </span>
@@ -29,7 +34,7 @@ export default function SitesIndex({
         <div class="relative z-10 flex flex-wrap items-end justify-between gap-4">
           <div class="kc-rise">
             <p class="kc-kicker">Fleet</p>
-            <h1 class="kc-display mt-2 text-[clamp(2.4rem,5vw,3.75rem)]">Sites</h1>
+            <h1 class="kc-display mt-3 text-[clamp(2.4rem,5vw,3.75rem)]">Sites</h1>
             <span class="kc-rule" aria-hidden="true" />
           </div>
           <a class="kc-btn kc-btn-signal kc-rise kc-rise-delay-1" href="/sites/new">
@@ -84,6 +89,11 @@ export default function SitesIndex({
             ))
           )}
         </ul>
+
+        <p class="kc-meta-bar relative z-10">
+          <span>*.keeljs.cloud</span>
+          <span>preview → publish</span>
+        </p>
       </main>
     </Layout>
   );

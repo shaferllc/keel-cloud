@@ -27,12 +27,18 @@ export default function BillingIndex({
 }) {
   return (
     <Layout title="Billing">
-      <main class="kc-page kc-page-mid">
+      <main class="kc-page kc-page-mid kc-corners">
+        <div class="kc-page-feet" aria-hidden="true">
+          <span />
+          <span />
+        </div>
+
         <span class="kc-watermark" aria-hidden="true">
           Plan
         </span>
+
         <p class="kc-kicker kc-rise relative z-10">Plan</p>
-        <h1 class="kc-display kc-rise kc-rise-delay-1 relative z-10 mt-2 text-[clamp(2.4rem,5vw,3.75rem)]">
+        <h1 class="kc-display kc-rise kc-rise-delay-1 relative z-10 mt-3 text-[clamp(2.4rem,5vw,3.75rem)]">
           Billing
         </h1>
         <span class="kc-rule relative z-10" aria-hidden="true" />
@@ -55,7 +61,7 @@ export default function BillingIndex({
             <h2 class="kc-display text-2xl">Free</h2>
             <ul class="mt-5 space-y-2.5 text-sm text-[var(--color-muted)]">
               <li>1 site</li>
-              <li>Preview + publish on *.sites.keeljs.cloud</li>
+              <li>Preview + publish on *.keeljs.cloud</li>
               <li>MCP + API tokens</li>
               <li>Platform hostnames only</li>
             </ul>
@@ -83,29 +89,29 @@ export default function BillingIndex({
           </div>
         </section>
 
-        <dl class="kc-rise kc-rise-delay-4 mt-8 grid gap-4 border-y border-[var(--color-line)] py-6 sm:grid-cols-3">
-          <div>
-            <dt class="kc-kicker">Sites</dt>
-            <dd class="mt-1 kc-display text-2xl">
+        <div class="kc-rise kc-rise-delay-4 relative z-10 mt-8 grid gap-6 border-y border-[var(--color-line)] py-7 sm:grid-cols-3">
+          <div class="kc-stat">
+            <p class="kc-stat-label">Sites</p>
+            <p class="kc-stat-value">
               {siteCount}
               {siteLimit != null ? (
                 <span class="text-base font-medium text-[var(--color-muted)]"> / {siteLimit}</span>
               ) : (
                 <span class="text-base font-medium text-[var(--color-muted)]"> · ∞</span>
               )}
-            </dd>
+            </p>
           </div>
-          <div>
-            <dt class="kc-kicker">Custom domains</dt>
-            <dd class="mt-1 kc-display text-2xl">{customDomains ? "Yes" : "Pro"}</dd>
+          <div class="kc-stat">
+            <p class="kc-stat-label">Custom domains</p>
+            <p class="kc-stat-value">{customDomains ? "Yes" : "Pro"}</p>
           </div>
-          <div>
-            <dt class="kc-kicker">Stripe</dt>
-            <dd class="mt-1 kc-display text-2xl">{priceConfigured ? "Ready" : "Unset"}</dd>
+          <div class="kc-stat">
+            <p class="kc-stat-label">Stripe</p>
+            <p class="kc-stat-value">{priceConfigured ? "Ready" : "Unset"}</p>
           </div>
-        </dl>
+        </div>
 
-        <div class="mt-8 flex flex-wrap gap-3">
+        <div class="relative z-10 mt-8 flex flex-wrap gap-3">
           {isOwner && plan === "free" && priceConfigured ? (
             <form method="post" action="/billing/checkout">
               <button class="kc-btn kc-btn-signal" type="submit">
@@ -125,11 +131,16 @@ export default function BillingIndex({
           ) : null}
           {isOwner && !priceConfigured ? (
             <p class="text-sm text-[var(--color-muted)]">
-              Set <code class="kc-mono rounded bg-white px-1.5 py-0.5 text-xs">STRIPE_PRICE_PRO</code> to
+              Set <code class="kc-mono bg-white px-1.5 py-0.5 text-xs">STRIPE_PRICE_PRO</code> to
               enable checkout.
             </p>
           ) : null}
         </div>
+
+        <p class="kc-meta-bar relative z-10">
+          <span>team as customer</span>
+          <span>owner manages stripe</span>
+        </p>
       </main>
     </Layout>
   );

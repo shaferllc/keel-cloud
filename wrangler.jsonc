@@ -14,12 +14,27 @@
     {
       "binding": "DB",
       "database_name": "keel-cloud",
-      // Create one: wrangler d1 create keel-cloud — then paste the id here.
-      "database_id": ""
+      "database_id": "8b72781a-d70a-472f-8f29-020426bf8b40"
     }
   ],
 
   "vars": {
-    "DB_CONNECTION": "d1"
-  }
+    "DB_CONNECTION": "d1",
+    "APP_NAME": "Keel Cloud",
+    "APP_ENV": "production",
+    "APP_DEBUG": "false",
+    "APP_URL": "https://app.keeljs.cloud",
+    "CLOUD_SITES_DOMAIN": "keeljs.cloud",
+    "CLOUD_FREE_SITE_LIMIT": "1",
+    "CLOUD_PRO_SITE_LIMIT": "0",
+    "CLOUDFLARE_ACCOUNT_ID": "7b04f7af0455bad4f97632f4f490f5de",
+    "CLOUDFLARE_SITES_ZONE_ID": "bca863d848da7a0871f83075b9c5eedd",
+    "CLOUDFLARE_SITES_ZONE_NAME": "keeljs.cloud",
+    "D1_DATABASE_ID": "8b72781a-d70a-472f-8f29-020426bf8b40"
+  },
+
+  "routes": [
+    { "pattern": "app.keeljs.cloud", "custom_domain": true },
+    { "pattern": "keeljs.cloud", "custom_domain": true }
+  ]
 }

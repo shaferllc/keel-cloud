@@ -32,7 +32,12 @@ export default function Dashboard({
 
   return (
     <Layout title="Dashboard">
-      <main class="kc-page">
+      <main class="kc-page kc-corners">
+        <div class="kc-page-feet" aria-hidden="true">
+          <span />
+          <span />
+        </div>
+
         <span class="kc-watermark" aria-hidden="true">
           0{Math.min(sites.length, 9)}
         </span>
@@ -79,7 +84,7 @@ export default function Dashboard({
             </li>
           ) : (
             sites.map((site, i) => (
-              <li class="flex flex-wrap items-center justify-between gap-4 px-5 py-5 hover:bg-[var(--color-paper)]">
+              <li class="flex flex-wrap items-center justify-between gap-4 px-5 py-5">
                 <div class="flex min-w-0 items-start gap-4">
                   <span class="kc-mono mt-1 text-xs text-[var(--color-line)]">
                     {String(i + 1).padStart(2, "0")}
@@ -115,16 +120,30 @@ export default function Dashboard({
         </ul>
 
         <div class="kc-rise kc-rise-delay-3 relative z-10 mt-10 flex flex-wrap gap-6 text-sm font-semibold text-[var(--color-muted)]">
-          <a class="underline decoration-[var(--color-fog)] underline-offset-4 hover:text-[var(--color-ink)]" href="/tokens">
+          <a
+            class="underline decoration-[var(--color-fog)] underline-offset-4 hover:text-[var(--color-ink)]"
+            href="/tokens"
+          >
             API tokens / MCP
           </a>
-          <a class="underline decoration-[var(--color-fog)] underline-offset-4 hover:text-[var(--color-ink)]" href="/billing">
+          <a
+            class="underline decoration-[var(--color-fog)] underline-offset-4 hover:text-[var(--color-ink)]"
+            href="/billing"
+          >
             Billing
           </a>
-          <a class="underline decoration-[var(--color-fog)] underline-offset-4 hover:text-[var(--color-ink)]" href="/teams">
+          <a
+            class="underline decoration-[var(--color-fog)] underline-offset-4 hover:text-[var(--color-ink)]"
+            href="/teams"
+          >
             Teams
           </a>
         </div>
+
+        <p class="kc-meta-bar relative z-10">
+          <span>app.keeljs.cloud</span>
+          <span>α · byok · mcp-first</span>
+        </p>
       </main>
     </Layout>
   );

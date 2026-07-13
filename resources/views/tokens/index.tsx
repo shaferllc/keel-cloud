@@ -43,14 +43,19 @@ export default function TokensIndex({
 
   return (
     <Layout title="API tokens">
-      <main class="kc-page kc-page-mid">
+      <main class="kc-page kc-page-mid kc-corners">
+        <div class="kc-page-feet" aria-hidden="true">
+          <span />
+          <span />
+        </div>
+
         <span class="kc-watermark" aria-hidden="true">
           MCP
         </span>
 
         <div class="relative z-10">
           <p class="kc-kicker kc-rise">MCP</p>
-          <h1 class="kc-display kc-rise kc-rise-delay-1 mt-2 text-[clamp(2.4rem,5vw,3.75rem)]">
+          <h1 class="kc-display kc-rise kc-rise-delay-1 mt-3 text-[clamp(2.4rem,5vw,3.75rem)]">
             API tokens
           </h1>
           <span class="kc-rule" aria-hidden="true" />
@@ -130,6 +135,11 @@ export default function TokensIndex({
             <pre class="kc-code">{localSnippet}</pre>
           </div>
         </section>
+
+        <p class="kc-meta-bar relative z-10">
+          <span>keel_cloud_*</span>
+          <span>shown once</span>
+        </p>
       </main>
     </Layout>
   );

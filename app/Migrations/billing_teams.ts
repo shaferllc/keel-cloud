@@ -1,6 +1,9 @@
 import type { Migration } from "@shaferllc/keel/core";
 
 /**
+ * Registered by AppServiceProvider, not discovered in database/migrations: Keel
+ * runs those before package migrations, and `teams` comes from a package.
+ *
  * Billing columns on teams (the billable). The billing package migration
  * still adds the same columns to `users` unused; subscriptions live in
  * the shared tables with billable_type = "Team".

@@ -1,11 +1,15 @@
-import { ServiceProvider, setUserProvider } from "@shaferllc/keel/core";
+import { MigrationRegistry, ServiceProvider, setUserProvider } from "@shaferllc/keel/core";
 import { resolveBillableUsing } from "@shaferllc/keel/billing";
 
+import billingTeams from "../Migrations/billing_teams.js";
 import { User } from "../Models/User.js";
 import { Team } from "../Models/Team.js";
 
 export class AppServiceProvider extends ServiceProvider {
-  register(): void {}
+  register(): void {
+    // After TeamsServiceProvider, so `teams` exists when this alters it.
+    this.app.make(MigrationRegistry).add([billingTeams]);
+  }
 
   boot(): void {
     // How `auth().user()` loads the signed-in user from the id in the session.

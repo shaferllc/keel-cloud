@@ -68,6 +68,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Migrate
+        run: npm run keel -- migrate
+
       - name: Test
         run: npm test
 
